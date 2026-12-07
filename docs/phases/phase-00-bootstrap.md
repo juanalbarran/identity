@@ -1,8 +1,8 @@
 # Phase 00: Bootstrap
 
-**Status:** In progress
+**Status:** Closed
 **Started:** 2026-12-07
-**Closed:** YYYY-MM-DD
+**Closed:** 2026-12-07
 
 ## Goal
 
@@ -136,9 +136,35 @@ Record each decision as it is made, newest last.
 
 ## Closed
 
-Fill in when the phase is complete.
-
-- **Summary:** what was delivered.
-- **Changes:** main modules, endpoints, migrations, or configuration affected.
-- **Deviations:** anything that differed from the original goal or scope, and why.
-- **Follow-ups:** work deferred to later phases.
+- **Summary:** the local development environment and an empty Maven/Spring Boot
+  skeleton are in place. Inside devenv, the application builds, starts on port 8082
+  against the local PostgreSQL database `identity`, and applies the first Liquibase
+  change set.
+- **Changes:**
+  - `pom.xml` (Spring Boot 4.2.0, Java 21) and the Maven wrapper (`mvnw`,
+    `mvnw.cmd`, `.mvn/wrapper/`).
+  - `IdentityApplication` and the hexagonal package layout under
+    `com.jarsolutions.identity`, with a shared `common` package.
+  - `src/main/resources/application.yaml`, reading its values from the environment
+    or from `.env` / `.env.local`.
+  - Liquibase: `db.changelog-master.yaml` and
+    `changes/20261207-create-tenants-table.yaml` (the `tenants` table).
+  - `.env.example` committed; `.env` and `.env.local` created locally.
+  - `.gitignore`: Maven output, IDE files, devenv and tmux files, `.env` files.
+  - Local only (ignored by git): `devenv.nix`, `devenv.yaml`, `.tmux-init.conf`.
+- **Deviations:**
+  - The phase originally covered only the devenv and tmux files and the database.
+    It grew to include the Maven/Spring Boot skeleton, the hexagonal package layout,
+    `application.yaml`, the starter Liquibase changelog, the `.env` files, and the
+    Maven wrapper.
+  - The starter change set creates `tenants` instead of the template's `users`
+    table, because users are scoped to a tenant.
+- **Follow-ups:**
+  - Spring Security and Spring Authorization Server: added with the phases that
+    implement authentication.
+  - htmx and Bootstrap: added with the first pages.
+  - Tests: none yet. Consider an ArchUnit test to enforce the hexagonal layering,
+    and Testcontainers for database tests.
+  - A fresh clone needs the devenv and tmux files copied from
+    `project-config-files`, and `.env.example` copied to `.env` and `.env.local`.
+    Consider documenting this in the README.
