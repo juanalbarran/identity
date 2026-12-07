@@ -1,0 +1,5 @@
+databaseChangeLog:
+  # Include each change file explicitly, in the order it should run.
+  # Name each file after its change set id, prefixed with the date (YYYYMMDD).
+  - include:
+      file: db/changelog/changes/20261207-create-tenants-table.yaml

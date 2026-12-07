@@ -22,3 +22,30 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# Personal development environment (templates in project-config-files)
+devenv.nix
+devenv.yaml
+devenv.lock
+devenv.local.nix
+devenv.local.yaml
+.devenv*
+.direnv/
+.tmux-init.conf
+
+# Local configuration and credentials (.env.example is committed)
+.env
+.env.local

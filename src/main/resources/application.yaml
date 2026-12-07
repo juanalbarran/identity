@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: ${APPLICATION_NAME:identity}
+
+  # Inside devenv these values are already environment variables. Importing the
+  # files too lets the app run from an IDE or plain `mvn` without devenv.
+  # Later imports win, so .env.local overrides .env.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:.env.local[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Liquibase owns the schema; Hibernate only checks the entities match it
+      ddl-auto: validate
+    # Keep database access inside the application layer, not the view rendering
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        highlight_sql: true
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8082}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    # SQL statements and their bound parameters
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
