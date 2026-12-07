@@ -12,15 +12,26 @@ for users and service-to-service authentication between applications.
 
 ## Tech stack
 
+### Backend
+
 - Java
 - Spring Boot
 - PostgreSQL
 - Liquibase (schema migrations)
 
-## Architecture
+#### Architecture
 
 The project follows a hexagonal (ports and adapters) architecture: domain logic is
 isolated from frameworks, persistence, and transport concerns.
+
+### Frontend
+
+- Thymeleaf (server-rendered pages)
+- htmx (interactivity, no JavaScript build step)
+- Bootstrap (styling and components)
+
+The user interface (UI) is server-rendered by the same Spring Boot application, with
+no separate frontend project. See [Frontend](docs/identity.md#frontend).
 
 ## Documentation
 

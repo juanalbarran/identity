@@ -63,6 +63,45 @@ protocols are:
   Authorization); the application also receives an ID token describing who the
   user is.
 
+## Data ownership
+
+User data is managed in a hybrid way: identity data is centralized in `identity`,
+while application data stays in each application.
+
+### Owned by `identity`
+
+`identity` is the single source of truth for who a user is and what they may do:
+
+- tenants, applications, and their configuration;
+- users and their credentials (password hashes, sessions, refresh tokens);
+- application access grants;
+- roles and permissions per application, and their assignment to users.
+
+### Owned by each application
+
+- **Domain data:** each application stores its own data (e.g. workouts in
+  `fitness-app`) in its own database, keyed by the user's stable identifier, the
+  `sub` (subject) claim of the token.
+- **Local user projection (optional):** an application may keep a minimal record per
+  user (the `sub`, cached display fields, application-specific preferences) to
+  support foreign keys and joins. It never stores credentials, and it is not the
+  source of truth for roles.
+- **Resource-level authorization:** rules about specific records (e.g. "this user
+  owns this workout") belong to the application. `identity`'s roles and permissions
+  cover what a user may do in the application in general.
+
+### Rules
+
+- Applications never access `identity`'s database directly. They rely on token
+  claims, or on `identity`'s endpoints (such as user info or token introspection).
+- The `sub` is an opaque, permanent identifier (a Universally Unique Identifier
+  (UUID)), never the email, so a user can change their email without breaking
+  application data.
+- Changes to a user's lifecycle (disabled, deleted, or access to an application
+  revoked) must reach the applications, through short token lifetimes,
+  back-channel logout, or notifications from `identity`.
+- Within `identity`, data is isolated per tenant.
+
 ## Admin console
 
 `identity` includes an admin console where tenants sign in and manage their users
@@ -84,6 +123,48 @@ and applications. The tenant configures:
 - **Service-to-service authentication uses OAuth 2.0 (Open Authorization).** It
   relies on the client credentials flow, where no user is involved, so it is
   available regardless of the protocol chosen for user sign-in.
+
+## Frontend
+
+All of `identity`'s pages are server-rendered by the Spring Boot application itself
+(Spring MVC + Thymeleaf), with htmx for interactivity and Bootstrap for styling and
+components. There is no separate frontend project.
+
+### Pages
+
+- **Sign-in pages:** login, consent, and Multi-Factor Authentication (MFA). The
+  OAuth 2.0 (Open Authorization) and OpenID Connect (OIDC) flows redirect the browser
+  to these pages, which must share the server's origin, session cookie, and
+  Cross-Site Request Forgery (CSRF) protection.
+- **Admin console:** forms and lists for managing tenants' applications, users,
+  roles, and permissions, protected by Spring Security sessions.
+
+### Rationale
+
+- Server-rendered sign-in pages are the model Spring Authorization Server and Spring
+  Security are built around.
+- One application to deploy and secure: no second runtime (Node.js), no
+  Cross-Origin Resource Sharing (CORS) configuration, and no tokens stored in the
+  browser for the admin console.
+- The admin console is mostly create, read, update, and delete screens, which
+  Thymeleaf and htmx cover without a JavaScript build step.
+- Bootstrap provides ready-made components for the admin console (tables, forms,
+  modals, navigation) and needs no build step. Its JavaScript components work
+  alongside htmx.
+- In the hexagonal architecture, the web user interface (UI) is one more inbound
+  adapter that calls the same application ports as the protocol endpoints.
+
+### Alternatives considered
+
+- **Separate Next.js frontend:** rejected for now because of the added runtime,
+  deployment, and token handling. If the admin console later needs a rich
+  client-side experience, an admin REST API can be added as another inbound adapter
+  with a separate frontend on top of it. The sign-in pages stay server-rendered
+  either way.
+- **Other CSS frameworks:** Pico.css (classless and minimal, but few components),
+  Bulma, UIkit, Simple.css / Water.css (too basic for an admin console), and
+  Tailwind CSS (requires a build step). Bootstrap was chosen for its component
+  coverage and documentation.
 
 ## Development phases
 
