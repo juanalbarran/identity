@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-user-roles-table
+      author: juanalbarran
+      comment: The roles a user holds in an application; requires access to that application.
+      changes:
+        - createTable:
+            tableName: user_roles
+            columns:
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: assigned_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: user_roles
+            constraintName: pk_user_roles
+            columnNames: user_id, role_id
+        # A role can only be held with access to its application; revoking access removes it
+        - addForeignKeyConstraint:
+            constraintName: fk_user_roles_access
+            baseTableName: user_roles
+            baseColumnNames: user_id, application_id
+            referencedTableName: user_application_access
+            referencedColumnNames: user_id, application_id
+            onDelete: CASCADE
+        # Includes application_id, so the role belongs to the application the user can access
+        - addForeignKeyConstraint:
+            constraintName: fk_user_roles_role
+            baseTableName: user_roles
+            baseColumnNames: application_id, role_id
+            referencedTableName: roles
+            referencedColumnNames: application_id, id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: user_roles
+            indexName: ix_user_roles_role
+            columns:
+              - column:
+                  name: role_id

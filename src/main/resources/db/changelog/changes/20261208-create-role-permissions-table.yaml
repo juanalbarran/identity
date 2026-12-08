@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-role-permissions-table
+      author: juanalbarran
+      comment: The permissions each role grants.
+      changes:
+        - createTable:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: permission_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: role_permissions
+            constraintName: pk_role_permissions
+            columnNames: role_id, permission_id
+        # Both references include application_id, so role and permission share an application
+        - addForeignKeyConstraint:
+            constraintName: fk_role_permissions_role
+            baseTableName: role_permissions
+            baseColumnNames: application_id, role_id
+            referencedTableName: roles
+            referencedColumnNames: application_id, id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_role_permissions_permission
+            baseTableName: role_permissions
+            baseColumnNames: application_id, permission_id
+            referencedTableName: permissions
+            referencedColumnNames: application_id, id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: role_permissions
+            indexName: ix_role_permissions_permission
+            columns:
+              - column:
+                  name: permission_id

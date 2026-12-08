@@ -1,5 +1,31 @@
 databaseChangeLog:
   # Include each change file explicitly, in the order it should run.
   # Name each file after its change set id, prefixed with the date (YYYYMMDD).
+
+  # Phase 00: bootstrap
   - include:
       file: db/changelog/changes/20261207-create-tenants-table.yaml
+
+  # Phase 01: database schema
+  - include:
+      file: db/changelog/changes/20261208-add-tenants-updated-at.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-tenant-administrators-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-applications-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-application-redirect-uris-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-application-calls-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-users-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-user-application-access-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-permissions-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-roles-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-role-permissions-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-user-roles-table.yaml

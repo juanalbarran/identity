@@ -1,0 +1,96 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-applications-table
+      author: juanalbarran
+      comment: Clients registered by a tenant; source of truth for the authorization server's client configuration.
+      changes:
+        - createTable:
+            tableName: applications
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: tenant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_applications_tenant
+                    references: tenants(id)
+                    deleteCascade: true
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: client_id
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    # Unique across tenants: OAuth 2.0 requests carry client_id with no tenant
+                    unique: true
+                    uniqueConstraintName: uq_applications_client_id
+              - column:
+                  name: client_secret_hash
+                  type: VARCHAR(255)
+              - column:
+                  name: client_type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: protocol
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sso_enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_to_service_enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: applications
+            constraintName: uq_applications_tenant_name
+            columnNames: tenant_id, name
+        # Target of tenant-safe composite foreign keys from link tables
+        - addUniqueConstraint:
+            tableName: applications
+            constraintName: uq_applications_tenant_id_id
+            columnNames: tenant_id, id
+        - sql:
+            sql: >-
+              ALTER TABLE applications
+                ADD CONSTRAINT ck_applications_client_type
+                  CHECK (client_type IN ('CONFIDENTIAL', 'PUBLIC')),
+                ADD CONSTRAINT ck_applications_protocol
+                  CHECK (protocol IN ('OAUTH2', 'OIDC')),
+                ADD CONSTRAINT ck_applications_sso_requires_oidc
+                  CHECK (NOT sso_enabled OR protocol = 'OIDC'),
+                ADD CONSTRAINT ck_applications_service_to_service_requires_confidential
+                  CHECK (NOT service_to_service_enabled OR client_type = 'CONFIDENTIAL'),
+                ADD CONSTRAINT ck_applications_public_has_no_secret
+                  CHECK (client_type = 'CONFIDENTIAL' OR client_secret_hash IS NULL)

@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-application-redirect-uris-table
+      author: juanalbarran
+      comment: URIs an application may be redirected to after sign-in or sign-out.
+      changes:
+        - createTable:
+            tableName: application_redirect_uris
+            columns:
+              - column:
+                  name: application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_application_redirect_uris_application
+                    references: applications(id)
+                    deleteCascade: true
+              - column:
+                  name: type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: uri
+                  type: VARCHAR(2048)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: application_redirect_uris
+            constraintName: pk_application_redirect_uris
+            columnNames: application_id, type, uri
+        - sql:
+            sql: >-
+              ALTER TABLE application_redirect_uris
+                ADD CONSTRAINT ck_application_redirect_uris_type
+                  CHECK (type IN ('REDIRECT', 'POST_LOGOUT'))

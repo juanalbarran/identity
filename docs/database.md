@@ -67,6 +67,14 @@ erDiagram
   plain values.
 - **Case-insensitive identifiers:** usernames and emails are normalized to lowercase
   by the application before they are stored, so plain unique constraints are enough.
+- **Constraint names:** every constraint and index is named explicitly, with a
+  prefix for its kind: `pk_` (primary key), `fk_` (foreign key), `uq_` (unique),
+  `ck_` (check), and `ix_` (index), followed by the table and what it covers, e.g.
+  `ck_applications_sso_requires_oidc`.
+- **Indexes on foreign keys:** PostgreSQL does not index referencing columns
+  automatically. Every foreign key is covered by the leading columns of a primary
+  key, a unique constraint, or an explicit `ix_` index, so cascading deletes and
+  joins do not scan whole tables.
 
 ## Tenant isolation
 
@@ -280,3 +288,21 @@ Primary key: `(user_id, role_id)`. `(user_id, application_id)` references
 Each table is created by its own change set, named after the change set id and
 prefixed with the date, for example `20261207-create-tenants-table.yaml`. A change
 set is never edited after it has been applied; schema changes are new change sets.
+
+Check constraints are added with a `sql` change, because the open-source edition of
+Liquibase has no `addCheckConstraint` change type.
+
+| File | Creates or changes |
+|---|---|
+| `20261207-create-tenants-table.yaml` | `tenants` |
+| `20261208-add-tenants-updated-at.yaml` | `tenants.updated_at` |
+| `20261208-create-tenant-administrators-table.yaml` | `tenant_administrators` |
+| `20261208-create-applications-table.yaml` | `applications` |
+| `20261208-create-application-redirect-uris-table.yaml` | `application_redirect_uris` |
+| `20261208-create-application-calls-table.yaml` | `application_calls` |
+| `20261208-create-users-table.yaml` | `users` |
+| `20261208-create-user-application-access-table.yaml` | `user_application_access` |
+| `20261208-create-permissions-table.yaml` | `permissions` |
+| `20261208-create-roles-table.yaml` | `roles` |
+| `20261208-create-role-permissions-table.yaml` | `role_permissions` |
+| `20261208-create-user-roles-table.yaml` | `user_roles` |

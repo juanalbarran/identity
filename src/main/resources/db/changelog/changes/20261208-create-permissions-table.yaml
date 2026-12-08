@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-permissions-table
+      author: juanalbarran
+      comment: A specific action a user may perform in an application (e.g. workouts:write).
+      changes:
+        - createTable:
+            tableName: permissions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_permissions_application
+                    references: applications(id)
+                    deleteCascade: true
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: permissions
+            constraintName: uq_permissions_application_name
+            columnNames: application_id, name
+        # Target of application-safe composite foreign keys from link tables
+        - addUniqueConstraint:
+            tableName: permissions
+            constraintName: uq_permissions_application_id_id
+            columnNames: application_id, id

@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-tenant-administrators-table
+      author: juanalbarran
+      comment: People who sign in to the admin console to manage a tenant; separate from end users.
+      changes:
+        - createTable:
+            tableName: tenant_administrators
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: tenant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_tenant_administrators_tenant
+                    references: tenants(id)
+                    deleteCascade: true
+              - column:
+                  name: username
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    # Unique across tenants: the admin console has a single sign-in page
+                    unique: true
+                    uniqueConstraintName: uq_tenant_administrators_username
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: password_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: tenant_administrators
+            indexName: ix_tenant_administrators_tenant_id
+            columns:
+              - column:
+                  name: tenant_id

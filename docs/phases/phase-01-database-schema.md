@@ -1,8 +1,8 @@
 # Phase 01: Database schema
 
-**Status:** Planned
-**Started:** —
-**Closed:** —
+**Status:** Closed
+**Started:** 2026-12-08
+**Closed:** 2026-12-08
 
 ## Goal
 
@@ -34,26 +34,26 @@ structure is described in [`docs/database.md`](../database.md).
 
 ## Tasks
 
-- [ ] Add `updated_at` to `tenants`.
-- [ ] Create `tenant_administrators`.
-- [ ] Create `applications`, with its check constraints (Single Sign-On (SSO)
+- [x] Add `updated_at` to `tenants`.
+- [x] Create `tenant_administrators`.
+- [x] Create `applications`, with its check constraints (Single Sign-On (SSO)
   requires OpenID Connect (OIDC); service-to-service requires a confidential client;
   public clients have no secret).
-- [ ] Create `application_redirect_uris`.
-- [ ] Create `application_calls`.
-- [ ] Create `users`.
-- [ ] Create `user_application_access`.
-- [ ] Create `permissions`.
-- [ ] Create `roles`.
-- [ ] Create `role_permissions`.
-- [ ] Create `user_roles`.
-- [ ] Include every new change set in `db.changelog-master.yaml`, in dependency
+- [x] Create `application_redirect_uris`.
+- [x] Create `application_calls`.
+- [x] Create `users`.
+- [x] Create `user_application_access`.
+- [x] Create `permissions`.
+- [x] Create `roles`.
+- [x] Create `role_permissions`.
+- [x] Create `user_roles`.
+- [x] Include every new change set in `db.changelog-master.yaml`, in dependency
   order.
-- [ ] Start the application and check that Liquibase applies all change sets.
-- [ ] Check the constraints by hand in `psql`: cross-tenant links, an application
+- [x] Start the application and check that Liquibase applies all change sets.
+- [x] Check the constraints by hand in `psql`: cross-tenant links, an application
   calling itself, Single Sign-On (SSO) on an OAuth 2.0 (Open Authorization)
   application, and a role assigned without application access must all fail.
-- [ ] Update [`docs/database.md`](../database.md) if the implementation differs from
+- [x] Update [`docs/database.md`](../database.md) if the implementation differs from
   the design.
 
 ## Decisions
@@ -132,11 +132,60 @@ Record each decision as it is made, newest last.
   authentication phase.
 - **Consequences:** the authentication phase adds those change sets.
 
+### 2026-12-08: Check constraints through `sql` changes
+
+- **Context:** the open-source edition of Liquibase has no `addCheckConstraint`
+  change type.
+- **Decision:** check constraints are added with a `sql` change containing an
+  `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)` statement, in the same change set
+  as the table.
+- **Alternatives considered:** Liquibase Pro, rejected for cost; enforcing the rules
+  only in application code, rejected for the same reason as tenant isolation.
+- **Consequences:** those statements are PostgreSQL-specific, which is acceptable
+  because PostgreSQL is the only supported database.
+
+### 2026-12-08: Explicit constraint names and foreign key indexes
+
+- **Context:** PostgreSQL generates constraint names when none is given, and does
+  not index referencing columns.
+- **Decision:** every constraint and index is named with a `pk_`, `fk_`, `uq_`,
+  `ck_`, or `ix_` prefix. Foreign keys not already covered by a primary key or
+  unique constraint get an `ix_` index (`tenant_administrators.tenant_id`,
+  `application_calls.target_application_id`, `user_application_access.application_id`,
+  `role_permissions.permission_id`, `user_roles.role_id`).
+- **Alternatives considered:** generated names, rejected because they make error
+  messages and later change sets harder to write.
+- **Consequences:** constraint violation errors name the rule that was broken, which
+  the application can map to user-facing messages.
+
 ## Closed
 
-Fill in when the phase is complete.
-
-- **Summary:** what was delivered.
-- **Changes:** main modules, endpoints, migrations, or configuration affected.
-- **Deviations:** anything that differed from the original goal or scope, and why.
-- **Follow-ups:** work deferred to later phases.
+- **Summary:** the core schema is in place: 10 new tables and an `updated_at` column
+  on `tenants`, with tenant and application isolation enforced by composite foreign
+  keys and the configuration rules enforced by check constraints.
+- **Changes:**
+  - 11 change sets in `src/main/resources/db/changelog/changes/`, all dated
+    `20261208`, included in `db.changelog-master.yaml` under a "Phase 01" heading.
+  - [`docs/database.md`](../database.md): constraint naming, foreign key indexes,
+    and the list of change set files.
+- **Verification:**
+  - Applied on the phase 00 database (11 change sets) and on a new empty database
+    (all 12); the application started both times.
+  - In a rolled-back transaction, valid rows were accepted and each of these was
+    rejected: cross-tenant application access, cross-tenant and self service calls,
+    Single Sign-On (SSO) on an OAuth 2.0 (Open Authorization) application,
+    service-to-service on a public client, a public client with a secret, a
+    duplicate `client_id` across tenants, a role without application access, a role
+    or permission of another application, a duplicate username within a tenant, and
+    an unknown redirect type. Revoking access removed the user's roles, and deleting
+    a tenant removed everything it owned.
+- **Deviations:**
+  - Explicit `ix_` indexes on foreign keys and the constraint naming convention were
+    not in the original plan; both are recorded as decisions above.
+- **Follow-ups:**
+  - Turn the manual constraint checks into automated tests (Testcontainers with
+    PostgreSQL), together with the ArchUnit test proposed in phase 00.
+  - Java Persistence API (JPA) entities for these tables, added by the feature
+    phases.
+  - Spring Authorization Server, Multi-Factor Authentication (MFA), and token tables
+    in the authentication phase.

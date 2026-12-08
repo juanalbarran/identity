@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-application-calls-table
+      author: juanalbarran
+      comment: Which applications may call which others through service-to-service authentication.
+      changes:
+        - createTable:
+            tableName: application_calls
+            columns:
+              - column:
+                  name: tenant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caller_application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: application_calls
+            constraintName: pk_application_calls
+            columnNames: caller_application_id, target_application_id
+        # Both references include tenant_id, so caller and target share a tenant
+        - addForeignKeyConstraint:
+            constraintName: fk_application_calls_caller
+            baseTableName: application_calls
+            baseColumnNames: tenant_id, caller_application_id
+            referencedTableName: applications
+            referencedColumnNames: tenant_id, id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_application_calls_target
+            baseTableName: application_calls
+            baseColumnNames: tenant_id, target_application_id
+            referencedTableName: applications
+            referencedColumnNames: tenant_id, id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: application_calls
+            indexName: ix_application_calls_target
+            columns:
+              - column:
+                  name: target_application_id
+        - sql:
+            sql: >-
+              ALTER TABLE application_calls
+                ADD CONSTRAINT ck_application_calls_not_self
+                  CHECK (caller_application_id <> target_application_id)

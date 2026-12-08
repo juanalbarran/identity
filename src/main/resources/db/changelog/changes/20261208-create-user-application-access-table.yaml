@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-user-application-access-table
+      author: juanalbarran
+      comment: Which applications each user may access.
+      changes:
+        - createTable:
+            tableName: user_application_access
+            columns:
+              - column:
+                  name: tenant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: application_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: granted_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: user_application_access
+            constraintName: pk_user_application_access
+            columnNames: user_id, application_id
+        # Both references include tenant_id, so user and application share a tenant
+        - addForeignKeyConstraint:
+            constraintName: fk_user_application_access_user
+            baseTableName: user_application_access
+            baseColumnNames: tenant_id, user_id
+            referencedTableName: users
+            referencedColumnNames: tenant_id, id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_user_application_access_application
+            baseTableName: user_application_access
+            baseColumnNames: tenant_id, application_id
+            referencedTableName: applications
+            referencedColumnNames: tenant_id, id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: user_application_access
+            indexName: ix_user_application_access_application
+            columns:
+              - column:
+                  name: application_id
