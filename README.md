@@ -37,4 +37,5 @@ no separate frontend project. See [Frontend](docs/identity.md#frontend).
 
 - [Domain overview](docs/identity.md)
 - [Database structure](docs/database.md)
+- [Persistence layer](docs/persistence.md)
 - [Development phases](docs/phases/)

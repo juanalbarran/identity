@@ -7,6 +7,8 @@ relate, and the rules the schema enforces. It complements the
 The schema is managed by Liquibase. Change sets live in
 `src/main/resources/db/changelog/changes/` and are included, in order, by
 `db.changelog-master.yaml`. Hibernate never changes the schema (`ddl-auto: validate`).
+How the tables map to Java Persistence API (JPA) entities is described in
+[`persistence.md`](persistence.md).
 
 ## Status
 
