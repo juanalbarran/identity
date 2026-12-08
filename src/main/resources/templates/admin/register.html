@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create an account')}"></head>
+<body class="bg-body-secondary">
+<main class="container py-5" style="max-width: 480px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-1">Create an account</h1>
+            <p class="text-body-secondary mb-4">Register your organization as a tenant and become its administrator.</p>
+
+            <form th:action="@{/admin/register}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="tenantName" class="form-label">Tenant name</label>
+                    <input type="text" th:field="*{tenantName}" class="form-control"
+                           th:classappend="${#fields.hasErrors('tenantName')} ? 'is-invalid'"
+                           maxlength="100" required autofocus>
+                    <div class="invalid-feedback" th:errors="*{tenantName}">error</div>
+                </div>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" th:field="*{username}" class="form-control"
+                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                           autocomplete="username" autocapitalize="none" maxlength="100" required>
+                    <div class="form-text" th:unless="${#fields.hasErrors('username')}">
+                        Lowercase letters, digits, dots, hyphens, and underscores. Unique across all tenants.
+                    </div>
+                    <div class="invalid-feedback" th:errors="*{username}">error</div>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           autocomplete="email" maxlength="255" required>
+                    <div class="invalid-feedback" th:errors="*{email}">error</div>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" th:field="*{password}" class="form-control"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           autocomplete="new-password" required>
+                    <div class="form-text" th:unless="${#fields.hasErrors('password')}">At least 12 characters.</div>
+                    <div class="invalid-feedback" th:errors="*{password}">error</div>
+                </div>
+                <div class="mb-4">
+                    <label for="passwordConfirmation" class="form-label">Confirm password</label>
+                    <input type="password" th:field="*{passwordConfirmation}" class="form-control"
+                           th:classappend="${#fields.hasErrors('passwordConfirmation')} ? 'is-invalid'"
+                           autocomplete="new-password" required>
+                    <div class="invalid-feedback" th:errors="*{passwordConfirmation}">error</div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Create account</button>
+            </form>
+            <p class="text-center mt-3 mb-0">
+                Already have an account? <a th:href="@{/admin/login}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

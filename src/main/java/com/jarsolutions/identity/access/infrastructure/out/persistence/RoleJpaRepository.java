@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface RoleJpaRepository extends JpaRepository<RoleEntity, UUID> {
+interface RoleJpaRepository extends JpaRepository<RoleEntity, UUID> {
 
     List<RoleEntity> findAllByApplicationId(UUID applicationId);
 

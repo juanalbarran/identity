@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /** Whether a call is allowed is {@code existsById(new ApplicationCallId(caller, target))}. */
-public interface ApplicationCallJpaRepository extends JpaRepository<ApplicationCallEntity, ApplicationCallId> {
+interface ApplicationCallJpaRepository extends JpaRepository<ApplicationCallEntity, ApplicationCallId> {
 
     List<ApplicationCallEntity> findAllByIdCallerApplicationId(UUID callerApplicationId);
 }

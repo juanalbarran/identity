@@ -62,6 +62,10 @@ the database check constraints exactly.
 - **Naming.** Entities end in `Entity` and repositories in `JpaRepository`, leaving the
   plain names (`User`, `UserRepository`) for the domain models and ports of the
   feature phases.
+- **Adapters.** Since [phase 04](phases/phase-04-login.md), each feature has a
+  persistence adapter (`...PersistenceAdapter`) beside its repositories. It implements
+  the feature's outbound ports and maps entities to domain records. The repositories
+  are package-private, so only the adapters use them.
 
 ## Notable queries
 
@@ -86,8 +90,11 @@ against the devenv database. They need Docker.
   a transaction that is rolled back.
 - `PersistenceFixtures` creates the tenants, applications, users, access, roles, and
   permissions most tests need.
-- `SchemaValidationTest` starts the whole application and checks that every change
-  set in the master changelog was applied.
+- `SchemaValidationTest` starts the whole application and checks that every schema
+  change set in the master changelog was applied.
+- `@IntegrationTest` (phase 04) starts the whole application with MockMvc against the
+  container; `IntegrationFixtures` commits data with unique names, so tests that
+  query a whole table must filter by their own ids.
 
 Constraint tests save invalid data and expect a `DataIntegrityViolationException`:
 they cover the tenant and application isolation, the application configuration

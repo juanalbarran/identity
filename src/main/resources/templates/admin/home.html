@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin console')}"></head>
+<body>
+<nav class="navbar bg-body-tertiary border-bottom mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">identity <small class="text-body-secondary fs-6">admin console</small></span>
+        <form th:action="@{/admin/logout}" method="post" class="d-flex align-items-center gap-3">
+            <span class="text-body-secondary" th:text="${administrator.username}">admin</span>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
+        </form>
+    </div>
+</nav>
+<main class="container">
+    <h1 class="h3">Tenant <span th:text="${administrator.tenantName}">tenant</span></h1>
+    <p class="text-body-secondary">The admin console is coming in a later phase.</p>
+</main>
+</body>
+</html>

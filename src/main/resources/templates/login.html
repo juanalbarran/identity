@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body class="bg-body-secondary">
+<main class="container py-5" style="max-width: 420px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-1">Sign in</h1>
+            <p class="text-body-secondary mb-4" th:if="${applicationName}">
+                to continue to <strong th:text="${applicationName}">application</strong>
+            </p>
+
+            <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}">error</div>
+
+            <div th:if="${applicationName == null and error == null}" class="alert alert-info" role="alert">
+                Sign in from the application you want to use: it will bring you back here.
+            </div>
+
+            <form th:action="@{/login}" method="post" th:if="${applicationName}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-control"
+                           autocomplete="username" autocapitalize="none" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Sign in</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

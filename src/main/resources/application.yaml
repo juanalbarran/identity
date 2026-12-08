@@ -30,6 +30,9 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    # "dev" adds the demo data. Change sets without a context always run; the default
+    # value only has to be something other than "dev" (an empty value would run all).
+    contexts: ${LIQUIBASE_CONTEXTS:default}
 
   devtools:
     restart:
@@ -39,6 +42,21 @@ spring:
 
 server:
   port: ${SERVER_PORT:8082}
+
+identity:
+  # The single issuer of all tenants; tokens carry it as "iss"
+  issuer: ${IDENTITY_ISSUER:http://localhost:${server.port}}
+  # 256 bits in Base64 (openssl rand -base64 32); encrypts signing keys at rest
+  signing-key-encryption-key: ${SIGNING_KEY_ENCRYPTION_KEY:}
+  # Shared by every application until applications get their own settings
+  tokens:
+    authorization-code: 5m
+    access-token: 15m
+    id-token: 15m
+    refresh-token: 30d
+  admin:
+    # The public registration page creates tenants: keep it off unless needed
+    registration-enabled: ${ADMIN_REGISTRATION_ENABLED:false}
 
 logging:
   level:

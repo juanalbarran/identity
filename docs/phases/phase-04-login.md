@@ -1,8 +1,8 @@
 # Phase 04: Login
 
-**Status:** Planned
-**Started:** —
-**Closed:** —
+**Status:** Closed
+**Started:** 2026-12-08
+**Closed:** 2026-12-08
 
 ## Goal
 
@@ -64,54 +64,54 @@ the phase 03 repositories.
 
 ### Dependencies and configuration
 
-- [ ] Add `spring-boot-starter-oauth2-authorization-server` (it brings Spring
+- [x] Add `spring-boot-starter-oauth2-authorization-server` (it brings Spring
   Security) and `spring-boot-starter-security-test`.
-- [ ] Add Bootstrap as a WebJar with `webjars-locator-lite`.
-- [ ] Add configuration keys to `application.yaml` and `.env.example`:
+- [x] Add Bootstrap as a WebJar with `webjars-locator-lite`.
+- [x] Add configuration keys to `application.yaml` and `.env.example`:
   `IDENTITY_ISSUER` (e.g. `http://localhost:8082`), `SIGNING_KEY_ENCRYPTION_KEY`
   (Base64, 256 bits), and the token lifetimes (`identity.tokens.*`).
-- [ ] Bind them to a `@ConfigurationProperties` record, validated at startup.
+- [x] Bind them to a `@ConfigurationProperties` record, validated at startup.
 
 ### Domain, ports, and persistence adapters
 
-- [ ] `application`: domain model `Application` (id, tenant id, client id, secret
+- [x] `application`: domain model `Application` (id, tenant id, client id, secret
   hash, client type, protocol, Single Sign-On (SSO) flag, redirect URIs); outbound
   port `LoadApplicationPort` (`findById`, `findByClientId`); its persistence adapter.
-- [ ] `user`: domain model `User`; outbound port `LoadUserPort`
+- [x] `user`: domain model `User`; outbound port `LoadUserPort`
   (`findById`, `findByTenantIdAndUsername`); its persistence adapter.
-- [ ] `access`: outbound port `LoadAccessPort` (`hasAccess(userId, applicationId)`,
+- [x] `access`: outbound port `LoadAccessPort` (`hasAccess(userId, applicationId)`,
   `permissionNames(userId, applicationId)`); its persistence adapter.
-- [ ] `administrator`: domain model `TenantAdministrator`; outbound port
+- [x] `administrator`: domain model `TenantAdministrator`; outbound port
   `LoadTenantAdministratorPort` (`findByUsername`); its persistence adapter.
-- [ ] `signingkey`: domain model `SigningKey`; outbound ports to load the active and
+- [x] `signingkey`: domain model `SigningKey`; outbound ports to load the active and
   published keys and to save a new key; its persistence adapter.
-- [ ] Make the phase 03 repositories package-private where an adapter now sits beside
+- [x] Make the phase 03 repositories package-private where an adapter now sits beside
   them.
 
 ### Authentication feature
 
-- [ ] New feature `authentication`.
-- [ ] Inbound port `AuthenticateUserUseCase`: authenticate `(clientId, username,
+- [x] New feature `authentication`.
+- [x] Inbound port `AuthenticateUserUseCase`: authenticate `(clientId, username,
   password)`; returns an `AuthenticatedUser` (user id, tenant id, username) or a
   failure reason (unknown client, bad credentials, disabled, no access).
-- [ ] Its service: resolve the application by client id, look up the user within the
+- [x] Its service: resolve the application by client id, look up the user within the
   application's tenant, verify the password, check `enabled` and application access.
   Unknown user and wrong password produce the same failure, and the password check
   runs even for an unknown user, so the response does not reveal which usernames
   exist.
-- [ ] Spring Security adapter: an `AuthenticationProvider` that reads the `client_id`
+- [x] Spring Security adapter: an `AuthenticationProvider` that reads the `client_id`
   of the saved authorization request and calls the use case. The authenticated
   principal's name is the user's id.
-- [ ] Authorization request validator: reject (and force a new sign-in) when the
+- [x] Authorization request validator: reject (and force a new sign-in) when the
   session's user belongs to another tenant, is disabled, or has lost access to the
   application.
 
 ### Authorization server
 
-- [ ] Security filter chain for the authorization server endpoints, with OpenID
+- [x] Security filter chain for the authorization server endpoints, with OpenID
   Connect (OIDC) enabled.
-- [ ] Security filter chain for the user login page, form login at `/login`.
-- [ ] `RegisteredClientRepository` adapter over `LoadApplicationPort`:
+- [x] Security filter chain for the user login page, form login at `/login`.
+- [x] `RegisteredClientRepository` adapter over `LoadApplicationPort`:
   - confidential client: `client_secret_basic` and `client_secret_post`;
   - public client: authentication method `none`, Proof Key for Code Exchange (PKCE)
     required;
@@ -120,72 +120,73 @@ the phase 03 repositories.
     none for OAuth 2.0 (Open Authorization) applications;
   - token lifetimes from configuration; refresh tokens rotated on use; consent not
     required.
-- [ ] `JdbcOAuth2AuthorizationService` and `JdbcOAuth2AuthorizationConsentService`
+- [x] `JdbcOAuth2AuthorizationService` and `JdbcOAuth2AuthorizationConsentService`
   beans.
-- [ ] `JWKSource` adapter over the signing key ports: publish the active and retired
+- [x] `JWKSource` adapter over the signing key ports: publish the active and retired
   keys, sign with the active one. On startup, create an RSA key if none is active.
-- [ ] Private key encryption: AES-GCM (Advanced Encryption Standard in
+- [x] Private key encryption: AES-GCM (Advanced Encryption Standard in
   Galois/Counter Mode) with `SIGNING_KEY_ENCRYPTION_KEY`; startup fails if the key is
   missing or of the wrong length.
-- [ ] Token customizer: add `tenant_id`, `preferred_username`, and (access token
+- [x] Token customizer: add `tenant_id`, `preferred_username`, and (access token
   only) `permissions` for the requesting application.
-- [ ] User info: return `sub`, `preferred_username`, and `email` /
+- [x] User info: return `sub`, `preferred_username`, and `email` /
   `email_verified` when the `email` scope was granted.
-- [ ] Single Sign-On (SSO): when an application has Single Sign-On (SSO) disabled,
+- [x] Single Sign-On (SSO): when an application has Single Sign-On (SSO) disabled,
   require a fresh sign-in for it even if the session is already authenticated.
 
 ### Admin console sign-in
 
-- [ ] Security filter chain for `/admin/**`: form login at `/admin/login`, backed by
+- [x] Security filter chain for `/admin/**`: form login at `/admin/login`, backed by
   `tenant_administrators`; a session attribute separate from the user sign-in.
-- [ ] Login page and an empty `/admin` home page showing the administrator and their
+- [x] Login page and an empty `/admin` home page showing the administrator and their
   tenant.
 
 ### Pages
 
-- [ ] Layout template with Bootstrap.
-- [ ] User login page: username, password, the application's name, and generic error
+- [x] Layout template with Bootstrap.
+- [x] User login page: username, password, the application's name, and generic error
   messages.
-- [ ] Admin login page.
-- [ ] Error page for an authorization request that cannot be served (unknown client,
+- [x] Admin login page.
+- [x] Error page for an authorization request that cannot be served (unknown client,
   invalid redirect URI).
 
 ### Development data
 
-- [ ] A Liquibase change set with context `dev`: tenant `demo`, an OpenID Connect
+- [x] A Liquibase change set with context `dev`: tenant `demo`, an OpenID Connect
   (OIDC) public application `demo-app` with a local redirect URI, user `alice`
   with access to it and one role with two permissions, and administrator `admin`.
   Passwords documented in the README, hashed with bcrypt.
-- [ ] `spring.liquibase.contexts` read from `LIQUIBASE_CONTEXTS`; set to `dev` in
-  `.env.example`, empty in tests and production.
+- [x] `spring.liquibase.contexts` read from `LIQUIBASE_CONTEXTS`; set to `dev` in
+  `.env.example`, `default` when unset and `test` in tests (see the decision on
+  Liquibase contexts).
 
 ### Tests
 
-- [ ] Full authorization code flow with Proof Key for Code Exchange (PKCE) through
+- [x] Full authorization code flow with Proof Key for Code Exchange (PKCE) through
   MockMvc: authorize, sign in, receive the code, exchange it, check the access
   token, ID token, and refresh token claims (`sub`, `tenant_id`, `permissions`).
-- [ ] Refresh token rotation.
-- [ ] Rejections: wrong password, unknown user (same message), disabled user, user
+- [x] Refresh token rotation.
+- [x] Rejections: wrong password, unknown user (same message), disabled user, user
   without access, user of another tenant with the same username, unknown client,
   unregistered redirect URI.
-- [ ] A session for tenant A does not sign in to an application of tenant B.
-- [ ] Single Sign-On (SSO): a second application of the same tenant gets a code
+- [x] A session for tenant A does not sign in to an application of tenant B.
+- [x] Single Sign-On (SSO): a second application of the same tenant gets a code
   without a new sign-in; an application with Single Sign-On (SSO) disabled asks
   again.
-- [ ] Discovery, JSON Web Key Set (JWKS), and user info endpoints.
-- [ ] Signing key bootstrap: a key is created when none exists, its private key is
+- [x] Discovery, JSON Web Key Set (JWKS), and user info endpoints.
+- [x] Signing key bootstrap: a key is created when none exists, its private key is
   stored encrypted, and the same key is reused on restart.
-- [ ] `JdbcOAuth2AuthorizationService` reads and writes the phase 02 tables (closes
+- [x] `JdbcOAuth2AuthorizationService` reads and writes the phase 02 tables (closes
   the phase 02 follow-up).
-- [ ] Admin sign-in: success, wrong password, and that a user session does not open
+- [x] Admin sign-in: success, wrong password, and that a user session does not open
   `/admin` and vice versa.
-- [ ] Service tests for `AuthenticateUserUseCase` with the ports stubbed.
+- [x] Service tests for `AuthenticateUserUseCase` with the ports stubbed.
 
 ### Documentation
 
-- [ ] A `docs/authentication.md` describing the flows, endpoints, token claims, and
+- [x] A `docs/authentication.md` describing the flows, endpoints, token claims, and
   configuration.
-- [ ] README: how to sign in locally with the development data.
+- [x] README: how to sign in locally with the development data.
 
 ## Decisions
 
@@ -318,11 +319,122 @@ Record each decision as it is made, newest last.
 - **Consequences:** Bootstrap's version is managed in `pom.xml`. htmx is not needed
   yet and is added with the admin console.
 
+### 2026-12-08: The stored principal is a plain token with the user's id
+
+- **Context:** the planned principal was an `AuthenticatedUser`. While implementing,
+  `JdbcOAuth2AuthorizationService` turned out to store the authenticated principal as
+  JSON with Jackson 3, and to refuse on reading any class not on Spring Security's
+  allowlist. The token exchange failed with "Could not resolve type id".
+- **Decision:** the user's authentication is a `UsernamePasswordAuthenticationToken`
+  whose principal is the user's id (a string) and whose details are the client id the
+  user signed in for (also a string). Tenant, username, and permissions are read from
+  the database by the token customizer.
+- **Alternatives considered:** registering Jackson mixins for custom types, rejected as
+  more code tied to Spring Security's serialization; a separate session attribute for
+  the client id, rejected because the details already travel with the
+  authentication.
+- **Consequences:** this keeps the phase 02 rule (principal name = user id). Claims
+  stored in the authorization must also be plain types, so `permissions` is an
+  `ArrayList`, not an immutable list.
+
+### 2026-12-08: The password factor carries the sign-in time
+
+- **Context:** Spring Security 7 reads the ID token's `auth_time` from a
+  `FactorGrantedAuthority` on the authentication; without one, the token endpoint
+  failed with "authenticationTime cannot be null".
+- **Decision:** the user and administrator providers add
+  `FactorGrantedAuthority.PASSWORD_AUTHORITY`, as Spring's own providers do.
+- **Alternatives considered:** none.
+- **Consequences:** a future Multi-Factor Authentication (MFA) phase adds its own
+  factor authority next to it.
+
+### 2026-12-08: ID token lifetime set by the token customizer
+
+- **Context:** `TokenSettings` has no ID token lifetime.
+- **Decision:** the token customizer sets `iat` and `exp` of ID tokens from
+  `identity.tokens.id-token`.
+- **Alternatives considered:** keeping Spring's built-in default, rejected because the
+  lifetime should be configured in one place with the others.
+- **Consequences:** none beyond the property.
+
+### 2026-12-08: Liquibase contexts default to `default`, not empty
+
+- **Context:** the plan left `spring.liquibase.contexts` empty outside development.
+  Liquibase runs every change set when no context is given, including ones with a
+  context, so an empty value would load the demo data everywhere.
+- **Decision:** `contexts: ${LIQUIBASE_CONTEXTS:default}`. Change sets without a
+  context always run; `dev` adds the demo data. Tests set `test`.
+- **Alternatives considered:** a separate changelog for the demo data, rejected as a
+  second Liquibase run to configure.
+- **Consequences:** production must never set `LIQUIBASE_CONTEXTS=dev`.
+  `SchemaValidationTest` counts only the schema change sets under `changes/`.
+
+### 2026-12-08: Session guard before the authorization endpoint
+
+- **Context:** the plan said "authorization request validator". Spring's validator
+  can only reject the request with an error to the application, while the decision
+  above requires sending the browser back to the login page.
+- **Decision:** a filter before the authorization endpoint (`UserSessionGuardFilter`)
+  discards the session's authentication when it may not be reused; the endpoint then
+  sends the browser to the login page as for any anonymous request.
+- **Alternatives considered:** the authorization code request validator, rejected for
+  the reason above.
+- **Consequences:** the same filter covers tenant changes, disabled users, lost
+  access, and applications with Single Sign-On (SSO) disabled.
+
 ## Closed
 
-Fill in when the phase is complete.
-
-- **Summary:** what was delivered.
-- **Changes:** main modules, endpoints, migrations, or configuration affected.
-- **Deviations:** anything that differed from the original goal or scope, and why.
-- **Follow-ups:** work deferred to later phases.
+- **Summary:** a tenant's users sign in to the tenant's applications with the
+  authorization code flow, Proof Key for Code Exchange (PKCE), and OpenID Connect
+  (OIDC), with Single Sign-On (SSO) between applications of the same tenant, and get
+  tokens carrying their id, tenant, username, and permissions. Tenant administrators
+  sign in to an empty admin console. Signing keys are created on startup and stored
+  encrypted. 66 automated tests pass (31 new).
+- **Changes:**
+  - `pom.xml`: `spring-boot-starter-oauth2-authorization-server`, `webjars-locator-lite`,
+    Bootstrap 5.3.8 (WebJar); test dependencies `spring-boot-starter-webmvc-test` and
+    `spring-boot-starter-security-test`.
+  - Domain records and outbound ports with persistence adapters for `tenant`,
+    `application`, `user`, `access`, `administrator`, and `signingkey`; the phase 03
+    repositories are now package-private.
+  - New feature `authentication`: use case, queries, service, security filter chains,
+    `RegisteredClientRepository`, JSON Web Key (JWK) source, token customizer, user
+    info mapper, session guard, and login page.
+  - `administrator`: sign-in use case, admin security filter chain, login and home
+    pages. `signingkey`: key creation on startup, RSA generation, AES-GCM encryption.
+  - `common`: `IdentityProperties` (`identity.*`), `PasswordHasher` and its adapter,
+    the `PasswordEncoder` bean, and `SecurityChainOrder`.
+  - Templates: layout, user login, admin login and home, error page.
+  - Liquibase: `dev/20261208-insert-demo-data.yaml` (context `dev`);
+    `spring.liquibase.contexts` from `LIQUIBASE_CONTEXTS`.
+  - Configuration: `IDENTITY_ISSUER`, `SIGNING_KEY_ENCRYPTION_KEY`,
+    `LIQUIBASE_CONTEXTS`, and `identity.tokens.*`.
+  - Tests: `@IntegrationTest`, `IntegrationFixtures`, the authorization server and
+    admin sign-in integration tests, the signing key bootstrap test, the cipher test,
+    and the authentication service test.
+  - Documentation: new [`docs/authentication.md`](../authentication.md); README
+    (running locally); `database.md` and `persistence.md` updated.
+- **Verification:**
+  - `./mvnw test`: 66 tests, 0 failures.
+  - Against the local database: the demo data loads; signing in as `alice` through
+    `demo-app` with `curl` returns an access token with
+    `permissions: ["notes:read", "notes:write"]`, an ID token with `auth_time`, and
+    user info with the email; a second authorization request in the same session
+    gets a code without signing in again; `admin` signs in to `/admin`, and a user
+    session alone is sent to `/admin/login`.
+- **Deviations:**
+  - The principal, the factor authority, the ID token lifetime, the Liquibase
+    default context, and the session guard differ from the plan; each is recorded as
+    a decision above.
+  - OpenID Connect (OIDC) logout (`/connect/logout`) invalidates the whole HTTP
+    session, so it also signs the administrator out of the admin console when both
+    use the same browser. Accepted for now.
+- **Follow-ups:**
+  - Service-to-service authentication (client credentials).
+  - Per-application token and consent settings, scopes, and the other schema gaps
+    listed in phase 03.
+  - Signing key rotation and cleanup of expired authorizations.
+  - Back-channel logout and lifecycle notifications.
+  - Removing authorizations when an application or user is deleted.
+  - [Phase 05](phase-05-administrator-registration.md): administrator registration.
+  - The admin console screens.

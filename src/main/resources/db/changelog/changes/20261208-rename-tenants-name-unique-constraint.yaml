@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-rename-tenants-name-unique-constraint
+      author: juanalbarran
+      comment: >
+        The unique constraint on tenants.name was created without a name in phase 00.
+        Give it the conventional name, which registration relies on to report a taken
+        tenant name.
+      changes:
+        - sql:
+            sql: ALTER TABLE tenants RENAME CONSTRAINT tenants_name_key TO uq_tenants_name;
+      rollback:
+        - sql:
+            sql: ALTER TABLE tenants RENAME CONSTRAINT uq_tenants_name TO tenants_name_key;

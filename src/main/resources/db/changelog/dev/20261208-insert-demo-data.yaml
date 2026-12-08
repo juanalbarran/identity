@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-insert-demo-data
+      author: juanalbarran
+      # Applied only with LIQUIBASE_CONTEXTS=dev. Never enable it in production.
+      contextFilter: dev
+      comment: >
+        Demo data for local sign-in: tenant demo, the OpenID Connect public application
+        demo-app, user alice (password alice-password) with a role in it, and
+        administrator admin (password admin-password).
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO tenants (id, name)
+              VALUES ('00000000-0000-0000-0000-000000000001', 'demo');
+
+              INSERT INTO applications (id, tenant_id, name, client_id, client_type, protocol, sso_enabled)
+              VALUES ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000001',
+                      'Demo app', 'demo-app', 'PUBLIC', 'OIDC', TRUE);
+
+              INSERT INTO application_redirect_uris (application_id, type, uri)
+              VALUES ('00000000-0000-0000-0000-000000000101', 'REDIRECT', 'http://127.0.0.1:3000/callback'),
+                     ('00000000-0000-0000-0000-000000000101', 'POST_LOGOUT', 'http://127.0.0.1:3000/');
+
+              INSERT INTO users (id, tenant_id, username, email, email_verified, password_hash)
+              VALUES ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000001',
+                      'alice', 'alice@example.com', TRUE,
+                      '{bcrypt}$2a$10$iFbfB2tz0WmKRJ7PLDz4mevhs5eFsK41ztOHaceR7jY3RwGHsUL/G');
+
+              INSERT INTO user_application_access (tenant_id, user_id, application_id)
+              VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201',
+                      '00000000-0000-0000-0000-000000000101');
+
+              INSERT INTO permissions (id, application_id, name, description)
+              VALUES ('00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000101',
+                      'notes:read', 'Read notes'),
+                     ('00000000-0000-0000-0000-000000000302', '00000000-0000-0000-0000-000000000101',
+                      'notes:write', 'Write notes');
+
+              INSERT INTO roles (id, application_id, name, description)
+              VALUES ('00000000-0000-0000-0000-000000000401', '00000000-0000-0000-0000-000000000101',
+                      'member', 'Reads and writes notes');
+
+              INSERT INTO role_permissions (application_id, role_id, permission_id)
+              VALUES ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000401',
+                      '00000000-0000-0000-0000-000000000301'),
+                     ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000401',
+                      '00000000-0000-0000-0000-000000000302');
+
+              INSERT INTO user_roles (user_id, application_id, role_id)
+              VALUES ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000101',
+                      '00000000-0000-0000-0000-000000000401');
+
+              INSERT INTO tenant_administrators (id, tenant_id, username, email, password_hash)
+              VALUES ('00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000001',
+                      'admin', 'admin@example.com',
+                      '{bcrypt}$2a$10$jzst/KcJHbfFx9jEgVoLNeOpTx378y.lnUVdW.38bbeHG.g.qoPka');

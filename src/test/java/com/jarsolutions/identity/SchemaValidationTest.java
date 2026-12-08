@@ -7,18 +7,15 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * The whole application starts against a database migrated by Liquibase, with
  * Hibernate validating every entity against it ({@code ddl-auto: validate}): a mapping
- * that does not match the schema fails this test.
+ * that does not match the schema fails this test. The demo data is not applied.
  */
-@SpringBootTest
-@Import(PostgresTestcontainersConfiguration.class)
+@IntegrationTest
 class SchemaValidationTest {
 
     @Autowired
@@ -28,7 +25,10 @@ class SchemaValidationTest {
     void everyChangeSetIsApplied() throws IOException {
         String master = new ClassPathResource("db/changelog/db.changelog-master.yaml")
                 .getContentAsString(StandardCharsets.UTF_8);
-        long included = master.lines().filter(line -> line.strip().equals("- include:")).count();
+        // Schema change sets live in changes/; the demo data in dev/ only runs with the dev context
+        long included = master.lines()
+                .filter(line -> line.strip().startsWith("file: db/changelog/changes/"))
+                .count();
 
         Integer applied = jdbcTemplate.queryForObject("select count(*) from databasechangelog", Integer.class);
 

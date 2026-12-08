@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="bg-body-secondary">
+<main class="container py-5" style="max-width: 520px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4" th:switch="${status}">
+                <span th:case="400">This request cannot be completed</span>
+                <span th:case="404">Page not found</span>
+                <span th:case="*">Something went wrong</span>
+            </h1>
+            <p class="text-body-secondary mb-0" th:if="${status == 400}">
+                The application sent an invalid sign-in request. Go back to the application and try again.
+            </p>
+            <p class="text-body-secondary mb-0" th:unless="${status == 400}">
+                Error <span th:text="${status}">500</span>.
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

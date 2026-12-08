@@ -107,7 +107,7 @@ The owner of applications and users. Every other table is scoped to a tenant.
 | Column | Type | Constraints |
 |---|---|---|
 | `id` | `UUID` | primary key, default `gen_random_uuid()` |
-| `name` | `VARCHAR(100)` | not null, unique |
+| `name` | `VARCHAR(100)` | not null, unique (`uq_tenants_name`, named in phase 05) |
 | `created_at` | `TIMESTAMP WITH TIME ZONE` | not null, default `CURRENT_TIMESTAMP` |
 | `updated_at` | `TIMESTAMP WITH TIME ZONE` | not null, default `CURRENT_TIMESTAMP` (added in phase 01) |
 
@@ -376,3 +376,12 @@ Liquibase has no `addCheckConstraint` change type.
 | `20261208-create-oauth2-authorization-table.yaml` | `oauth2_authorization` |
 | `20261208-create-oauth2-authorization-consent-table.yaml` | `oauth2_authorization_consent` |
 | `20261208-create-signing-keys-table.yaml` | `signing_keys` |
+| `20261208-rename-tenants-name-unique-constraint.yaml` | `tenants_name_key` renamed to `uq_tenants_name` |
+
+### Development data
+
+`dev/20261208-insert-demo-data.yaml` inserts a demo tenant, application, user, role,
+and administrator (see [Development data](authentication.md#development-data)). It has
+the Liquibase context `dev` and only runs with `LIQUIBASE_CONTEXTS=dev`. Without that
+variable, `spring.liquibase.contexts` is `default`, which skips it: an empty value
+would run every change set, including this one.

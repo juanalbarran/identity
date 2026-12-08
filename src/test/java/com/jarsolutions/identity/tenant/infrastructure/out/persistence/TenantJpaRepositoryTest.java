@@ -69,13 +69,21 @@ class TenantJpaRepositoryTest {
         tenants.flush();
         entityManager.clear();
 
+        // Filtered by the deleted tenant: other tests may have committed rows of their own
         for (Class<?> owned : new Class<?>[] {ApplicationEntity.class, UserEntity.class,
-                UserApplicationAccessEntity.class, RoleEntity.class, UserRoleEntity.class,
-                ApplicationCallEntity.class, TenantAdministratorEntity.class}) {
-            Long remaining = entityManager.getEntityManager()
-                    .createQuery("select count(e) from " + owned.getSimpleName() + " e", Long.class)
-                    .getSingleResult();
-            assertThat(remaining).as(owned.getSimpleName()).isZero();
+                UserApplicationAccessEntity.class, ApplicationCallEntity.class, TenantAdministratorEntity.class}) {
+            assertThat(remaining(owned, "tenantId", tenant.getId())).as(owned.getSimpleName()).isZero();
         }
+        for (Class<?> owned : new Class<?>[] {RoleEntity.class, UserRoleEntity.class}) {
+            assertThat(remaining(owned, "applicationId", fitness.getId())).as(owned.getSimpleName()).isZero();
+        }
+    }
+
+    private long remaining(Class<?> entity, String attribute, java.util.UUID id) {
+        return entityManager.getEntityManager()
+                .createQuery("select count(e) from " + entity.getSimpleName() + " e where e." + attribute + " = :id",
+                        Long.class)
+                .setParameter("id", id)
+                .getSingleResult();
     }
 }

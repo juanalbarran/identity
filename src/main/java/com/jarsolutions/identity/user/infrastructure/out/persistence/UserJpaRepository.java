@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
+interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
 
     /** Usernames are only unique within a tenant, so the tenant is always part of the lookup. */
     Optional<UserEntity> findByTenantIdAndUsername(UUID tenantId, String username);

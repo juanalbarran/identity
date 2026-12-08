@@ -37,3 +37,9 @@ databaseChangeLog:
       file: db/changelog/changes/20261208-create-oauth2-authorization-consent-table.yaml
   - include:
       file: db/changelog/changes/20261208-create-signing-keys-table.yaml
+  # Phase 05: administrator registration
+  - include:
+      file: db/changelog/changes/20261208-rename-tenants-name-unique-constraint.yaml
+  # Development data, applied only with LIQUIBASE_CONTEXTS=dev
+  - include:
+      file: db/changelog/dev/20261208-insert-demo-data.yaml
