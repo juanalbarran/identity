@@ -23,14 +23,12 @@ The schema is managed by Liquibase. Change sets live in
 | `permissions` | Phase 01 |
 | `role_permissions` | Phase 01 |
 | `user_roles` | Phase 01 |
+| `oauth2_authorization` | [Phase 02](phases/phase-02-authentication-tables.md) |
+| `oauth2_authorization_consent` | Phase 02 |
+| `signing_keys` | Phase 02 |
 
-Not part of this schema yet:
-
-- the token and consent tables of Spring Authorization Server
-  (`oauth2_authorization`, `oauth2_authorization_consent`), added by the phase that
-  implements authentication;
-- Multi-Factor Authentication (MFA) factors, email verification, and password reset
-  tokens.
+Not part of this schema yet: Multi-Factor Authentication (MFA) factors, email
+verification, and password reset tokens.
 
 ## Entity relationship diagram
 
@@ -51,6 +49,10 @@ erDiagram
     user_application_access ||--o{ user_roles : "holds"
     roles ||--o{ user_roles : "assigned in"
 ```
+
+The [authentication tables](#authentication-tables) (`oauth2_authorization`,
+`oauth2_authorization_consent`, and `signing_keys`) have no foreign keys and are
+not shown in the diagram.
 
 ## Conventions
 
@@ -283,6 +285,69 @@ Primary key: `(user_id, role_id)`. `(user_id, application_id)` references
 - a role can only be assigned to a user who has access to the role's application;
 - revoking a user's access to an application removes their roles in it.
 
+## Authentication tables
+
+These tables support the OAuth 2.0 (Open Authorization) and OpenID Connect (OIDC)
+flows run by Spring Authorization Server.
+
+### `oauth2_authorization` and `oauth2_authorization_consent`
+
+These two tables belong to Spring Authorization Server, which reads and writes them
+through `JdbcOAuth2AuthorizationService` and `JdbcOAuth2AuthorizationConsentService`.
+They are created from the schema files shipped in
+`spring-security-oauth2-authorization-server` 7.2.0, with the PostgreSQL changes
+those files document: `blob` becomes `text`, and `timestamp` becomes `timestamptz`.
+They do not follow this project's [conventions](#conventions), and their columns
+must not be renamed or retyped.
+
+- **`oauth2_authorization`:** one row per authorization, with the state of the flow
+  and every token or code issued for it (authorization code, access token, OpenID
+  Connect (OIDC) ID token, refresh token, user code, device code). Each token has
+  `_value`, `_issued_at`, `_expires_at`, and `_metadata` columns.
+- **`oauth2_authorization_consent`:** the authorities (scopes) a user has granted to
+  an application. Primary key: `(registered_client_id, principal_name)`.
+
+How the columns map to this schema:
+
+- `registered_client_id` holds `applications.id` as text.
+- `principal_name` holds `users.id` as text, never the username, because usernames
+  are only unique within a tenant.
+
+There are no foreign keys, because these columns are `VARCHAR` and the services bind
+them as strings. Deleting an application, a user, or a tenant does **not** cascade
+to these tables: the code that deletes them must also remove their authorizations
+and consents.
+
+Indexes on `oauth2_authorization`:
+
+- `HASH` indexes on `state` and on each `*_value` column. Lookups are always
+  equality comparisons, and token values such as JSON Web Tokens (JWTs) can be
+  larger than a B-tree index entry allows.
+- A B-tree index on `(registered_client_id, principal_name)`, to remove an
+  application's or a user's authorizations.
+
+### `signing_keys`
+
+The keys that sign tokens, published through the JSON Web Key Set (JWKS) endpoint.
+One set of keys serves all tenants, since there is a single issuer.
+
+| Column | Type | Constraints |
+|---|---|---|
+| `id` | `UUID` | primary key |
+| `kid` | `VARCHAR(100)` | not null, unique; the key id published in the JSON Web Key Set (JWKS) |
+| `algorithm` | `VARCHAR(20)` | not null, e.g. `RS256` |
+| `public_key` | `TEXT` | not null |
+| `private_key_encrypted` | `TEXT` | not null; encrypted by the application, never plain text |
+| `status` | `VARCHAR(20)` | not null, `ACTIVE` or `RETIRED` |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` | not null |
+| `retired_at` | `TIMESTAMP WITH TIME ZONE` | set exactly when `status` is `RETIRED` |
+
+- At most one key is `ACTIVE`, enforced by the partial unique index
+  `uq_signing_keys_single_active`. To rotate, retire the active key and insert the
+  new one in the same transaction.
+- `RETIRED` keys stay published until the tokens they signed have expired, so they
+  can still be verified.
+
 ## Change set files
 
 Each table is created by its own change set, named after the change set id and
@@ -306,3 +371,6 @@ Liquibase has no `addCheckConstraint` change type.
 | `20261208-create-roles-table.yaml` | `roles` |
 | `20261208-create-role-permissions-table.yaml` | `role_permissions` |
 | `20261208-create-user-roles-table.yaml` | `user_roles` |
+| `20261208-create-oauth2-authorization-table.yaml` | `oauth2_authorization` |
+| `20261208-create-oauth2-authorization-consent-table.yaml` | `oauth2_authorization_consent` |
+| `20261208-create-signing-keys-table.yaml` | `signing_keys` |

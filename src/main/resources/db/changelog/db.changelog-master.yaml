@@ -29,3 +29,11 @@ databaseChangeLog:
       file: db/changelog/changes/20261208-create-role-permissions-table.yaml
   - include:
       file: db/changelog/changes/20261208-create-user-roles-table.yaml
+
+  # Phase 02: authentication tables
+  - include:
+      file: db/changelog/changes/20261208-create-oauth2-authorization-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-oauth2-authorization-consent-table.yaml
+  - include:
+      file: db/changelog/changes/20261208-create-signing-keys-table.yaml

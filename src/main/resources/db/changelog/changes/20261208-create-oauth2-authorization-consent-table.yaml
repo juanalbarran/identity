@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-create-oauth2-authorization-consent-table
+      author: juanalbarran
+      comment: >-
+        Scopes each user has consented to per application, read and written by Spring
+        Authorization Server's JdbcOAuth2AuthorizationConsentService. Taken unchanged
+        from oauth2-authorization-consent-schema.sql in
+        spring-security-oauth2-authorization-server 7.2.0.
+      changes:
+        - sql:
+            sql: >-
+              CREATE TABLE oauth2_authorization_consent (
+                  registered_client_id varchar(100) NOT NULL,
+                  principal_name varchar(200) NOT NULL,
+                  authorities varchar(1000) NOT NULL,
+                  PRIMARY KEY (registered_client_id, principal_name)
+              )
