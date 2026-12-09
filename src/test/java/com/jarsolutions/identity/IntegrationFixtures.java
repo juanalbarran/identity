@@ -8,19 +8,19 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.jarsolutions.identity.access.infrastructure.out.persistence.PermissionEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.RoleEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.RolePermissionEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.UserApplicationAccessEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.UserRoleEntity;
-import com.jarsolutions.identity.administrator.infrastructure.out.persistence.TenantAdministratorEntity;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.ApplicationEntity;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.ClientType;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.Protocol;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.RedirectUri;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.RedirectUriType;
-import com.jarsolutions.identity.tenant.infrastructure.out.persistence.TenantEntity;
-import com.jarsolutions.identity.user.infrastructure.out.persistence.UserEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.PermissionEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RolePermissionEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserApplicationAccessEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserRoleEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ClientType;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.Protocol;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RedirectUri;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RedirectUriType;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
 
 /**
  * Creates committed data for integration tests. Names are unique, so tests do not

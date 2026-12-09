@@ -166,6 +166,86 @@ components. There is no separate frontend project.
   Tailwind CSS (requires a build step). Bootstrap was chosen for its component
   coverage and documentation.
 
+## Directory structure
+
+The code under `com.jarsolutions.identity` is organized by bounded context: one
+package per business capability, each owning its rules and its data. This layout is
+introduced by [phase 06](phases/phase-06-bounded-contexts.md); until that phase
+closes, part of the code still sits in the older packages named after the database
+tables (`tenant`, `user`, `application`, `access`, `administrator`, `signingkey`).
+
+```
+com.jarsolutions.identity
+├── directory/        tenants, administrators, users, applications, access
+├── authentication/   user and administrator sign-in, sessions, Single Sign-On (SSO)
+├── issuance/         tokens and the keys that sign them
+└── common/           shared technical code: properties, password hashing, ...
+```
+
+### Contexts and why they are named so
+
+- **`directory`:** what exists in a tenant and who has access to what: tenants
+  and their administrators, users, applications, roles, permissions and access
+  grants. Every other context reads from it. "Directory" is the usual name for
+  this in identity systems (Active Directory, Lightweight Directory Access Protocol
+  (LDAP) directories, Okta's Universal Directory). The alternatives were rejected
+  because each either names who uses the context rather than what it does, or
+  covers only part of it:
+  - `administration` names the admin console's users, and administrator sign-in
+    lives in `authentication`, not here;
+  - `tenancy` and `accounts` cover only tenants or only users;
+  - `registry` is vague and suggests a service or container registry.
+- **`authentication`:** proving who someone is. User sign-in through the
+  authorization endpoint, administrator sign-in to the admin console, sessions,
+  and the Single Sign-On (SSO) session reuse rule.
+- **`issuance`:** issuing tokens, and managing the keys that sign them. It holds
+  the OAuth 2.0 (Open Authorization) and OpenID Connect (OIDC) endpoints, token
+  claims, user info, registered clients and signing key rotation. It is separate
+  from `authentication` because tokens and keys change for different reasons than
+  sign-in (token formats, key rotation). Alternatives:
+  - `token` is concrete, but names a thing rather than a capability, and signing
+    keys and the JSON Web Key (JWK) source fit awkwardly under it;
+  - `authorization` matches the OAuth 2.0 (Open Authorization) "authorization
+    server" role, but would clash with roles and permissions in `directory`, which
+    are also authorization;
+  - `federation` usually means trusting external identity providers, which is not
+    what this context does.
+- **`common`:** technical code shared by every context, such as configuration
+  properties, password hashing, the security filter chain order and constraint
+  helpers. It depends on no context and holds no business rules.
+
+### Inside a context
+
+Each context uses the same hexagonal (ports and adapters) layers, and the domain is
+grouped by aggregate:
+
+```
+<context>/
+├── domain/               model and rules; no framework dependencies
+│   └── <aggregate>/      e.g. directory/domain/tenant, directory/domain/user
+├── application/
+│   ├── port/in/          use cases and queries, called by inbound adapters and by
+│   │                     other contexts
+│   ├── port/out/         what the application needs: persistence, other contexts
+│   └── service/          use case implementations
+└── infrastructure/
+    ├── in/               inbound adapters: web/ (pages), oauth2/ (protocol
+    │                     endpoints), startup/
+    └── out/              outbound adapters: persistence/, crypto/, and directory/
+                          (adapters to the directory's inbound ports)
+```
+
+### Rules
+
+- Dependencies point inwards: infrastructure depends on application, and
+  application on domain, never the other way around.
+- A context uses another only through that context's `application/port/in`, and
+  only from its own infrastructure: an adapter translates the other context's
+  types into its own. No context imports another context's domain, outbound ports
+  or infrastructure.
+- `common` depends on no context.
+- `ArchitectureTest` enforces these rules.
+
 ## Development phases
 
 The project is delivered in incremental phases. Each phase is documented in

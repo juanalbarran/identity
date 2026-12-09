@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.jarsolutions.identity.administrator.application.port.in.RegisterTenantCommand;
-import com.jarsolutions.identity.administrator.application.port.in.RegisterTenantUseCase;
-import com.jarsolutions.identity.administrator.domain.RegistrationConflictException;
+import com.jarsolutions.identity.directory.application.port.in.RegisterTenantCommand;
+import com.jarsolutions.identity.directory.application.port.in.RegisterTenantUseCase;
+import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
 import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
 import com.jarsolutions.identity.common.infrastructure.config.IdentityProperties;
 

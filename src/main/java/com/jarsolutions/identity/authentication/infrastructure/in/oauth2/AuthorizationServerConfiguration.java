@@ -27,7 +27,7 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
-import com.jarsolutions.identity.application.application.port.out.LoadApplicationPort;
+import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.authentication.application.port.in.AuthenticateUserUseCase;
 import com.jarsolutions.identity.authentication.application.port.in.SignInSessionQuery;
 import com.jarsolutions.identity.authentication.application.port.in.TokenSubjectQuery;

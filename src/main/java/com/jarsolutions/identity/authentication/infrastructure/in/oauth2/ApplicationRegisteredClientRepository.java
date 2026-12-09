@@ -10,8 +10,8 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 
-import com.jarsolutions.identity.application.application.port.out.LoadApplicationPort;
-import com.jarsolutions.identity.application.domain.Application;
+import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
+import com.jarsolutions.identity.directory.domain.application.Application;
 import com.jarsolutions.identity.common.infrastructure.config.IdentityProperties;
 
 /**

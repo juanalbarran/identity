@@ -1,6 +1,6 @@
 # Phase 06: Bounded contexts
 
-**Status:** Planned
+**Status:** In progress
 **Started:** 2026-12-08
 **Closed:** YYYY-MM-DD
 
@@ -108,12 +108,15 @@ com.jarsolutions.identity
 
 ## Tasks
 
-- [ ] Add the architecture test dependency (ArchUnit) and write the rules first, so
+- [x] Add the architecture test dependency (ArchUnit) and write the rules first, so
       they fail on the current layout and pass at the end (see
       [Enforce boundaries with a test](#2026-12-08-enforce-boundaries-with-a-test)).
-- [ ] Create `directory` and move `tenant`, `administrator` (except sign-in),
+- [x] Create `directory` and move `tenant`, `administrator` (except sign-in),
       `user`, `application` and `access` into it, grouping the domain by aggregate.
       Persistence classes move as a whole, so repositories stay package-private.
+      The admin console pages (`/admin`, `/admin/register`) stay in
+      `administrator.infrastructure.in.web` until the sign-in code they use moves
+      (tasks 4 and 7), so `AdminSessions` and `AdminPrincipal` need not become public.
 - [ ] Add the directory's query ports (`port/in`) used by the other contexts, and
       their services.
 - [ ] Create `authentication` sign-in: move the user sign-in code and the
@@ -161,13 +164,13 @@ Record each decision as it is made, newest last.
     admin console feature would again spread over several packages.
   - Two contexts, with `issuance` folded into `authentication`: rejected for now,
     because tokens and signing keys change for different reasons than sign-in
-    (token formats, key rotation). To confirm before implementation.
+    (token formats, key rotation). Confirmed on 2026-12-09.
   - One package per aggregate at the top level: rejected, this is close to what
     exists today.
 - **Consequences:** this supersedes phase 03's
   [Feature packages](phase-03-jpa-persistence.md#2026-12-08-feature-packages)
-  decision. The names `directory` and `issuance` are proposals, to confirm before
-  implementation.
+  decision. The context names are decided in
+  [Context names](#2026-12-09-context-names).
 
 ### 2026-12-08: Communication between contexts
 
@@ -198,6 +201,55 @@ Record each decision as it is made, newest last.
   now; review only, rejected because the current layout shows that it drifts.
 - **Consequences:** a new test dependency, which must be downloaded once (builds run
   offline with `./mvnw -o`).
+
+### 2026-12-09: Context names
+
+- **Context:** the names `directory` and `issuance` were proposals in the plan.
+  The other two names, `authentication` and `common`, already existed.
+- **Decision:** keep `directory` for tenant administration (tenants,
+  administrators, users, applications, access) and `issuance` for tokens and
+  signing keys. "Directory" is the usual name for this in identity systems (Active
+  Directory, Lightweight Directory Access Protocol (LDAP) directories, Okta's
+  Universal Directory). "Issuance" names the capability, issuing tokens, which
+  covers the keys that sign them and their rotation.
+- **Alternatives considered:**
+  - For `directory`:
+    - `administration`: names the admin console's users, not the capability, and
+      administrator sign-in lives in `authentication`.
+    - `tenancy` and `accounts`: too narrow, covering only tenants or only users.
+    - `registry`: vague, and suggests a service or container registry.
+  - For `issuance`:
+    - `token`: concrete, but names a thing rather than a capability, and signing
+      keys and the JSON Web Key (JWK) source fit awkwardly under it.
+    - `authorization`: matches the OAuth 2.0 (Open Authorization) "authorization
+      server" role, but clashes with roles and permissions in `directory`, which
+      are also authorization.
+    - `federation`: usually means trusting external identity providers, which this
+      context does not do.
+- **Consequences:** the names and their reasons are documented in
+  [`identity.md`](../identity.md#directory-structure), in the new "Directory
+  structure" section.
+
+### 2026-12-09: Architecture test rules
+
+- **Context:** the plan lists three rules: layers point inwards, contexts meet only
+  at `application/port/in`, and `common` depends on no context.
+- **Decision:** `ArchitectureTest` also checks two more rules that follow from the
+  decisions above:
+  - every class is in a context, in `common`, or in the root package, so a new
+    table package cannot appear;
+  - only a context's infrastructure may call another context, because the
+    adapters in `infrastructure/out/directory` translate the other context's types
+    (see [Communication between contexts](#2026-12-08-communication-between-contexts)).
+  - Layer packages are matched as `com.jarsolutions.identity.*.<layer>..`, with
+    `*` matching exactly one package segment, so the `directory/domain/application`
+    aggregate is never mistaken for an application layer.
+- **Alternatives considered:** the three planned rules only; rejected, because
+  without the first rule old table packages would pass unchecked, and without the
+  second a service could still import another context's port types and leak them
+  into its own domain.
+- **Consequences:** the test fails until the move is complete: three of its six
+  rules fail on the current layout.
 
 ## Closed
 

@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.jarsolutions.identity.administrator.application.port.in.AuthenticateAdministratorUseCase;
-import com.jarsolutions.identity.administrator.application.port.out.LoadTenantAdministratorPort;
+import com.jarsolutions.identity.directory.application.port.out.LoadTenantAdministratorPort;
 import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
-import com.jarsolutions.identity.administrator.domain.TenantAdministrator;
+import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
-import com.jarsolutions.identity.tenant.application.port.out.LoadTenantPort;
-import com.jarsolutions.identity.tenant.domain.Tenant;
+import com.jarsolutions.identity.directory.application.port.out.LoadTenantPort;
+import com.jarsolutions.identity.directory.domain.tenant.Tenant;
 
 @Service
 @Transactional(readOnly = true)

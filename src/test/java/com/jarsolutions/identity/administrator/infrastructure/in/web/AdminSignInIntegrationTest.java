@@ -17,10 +17,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.jarsolutions.identity.IntegrationFixtures;
 import com.jarsolutions.identity.IntegrationTest;
-import com.jarsolutions.identity.administrator.infrastructure.out.persistence.TenantAdministratorEntity;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.ApplicationEntity;
-import com.jarsolutions.identity.tenant.infrastructure.out.persistence.TenantEntity;
-import com.jarsolutions.identity.user.infrastructure.out.persistence.UserEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
 
 @IntegrationTest
 class AdminSignInIntegrationTest {

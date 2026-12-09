@@ -4,14 +4,14 @@ import java.util.UUID;
 
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
-import com.jarsolutions.identity.access.infrastructure.out.persistence.PermissionEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.RoleEntity;
-import com.jarsolutions.identity.access.infrastructure.out.persistence.UserApplicationAccessEntity;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.ApplicationEntity;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.ClientType;
-import com.jarsolutions.identity.application.infrastructure.out.persistence.Protocol;
-import com.jarsolutions.identity.tenant.infrastructure.out.persistence.TenantEntity;
-import com.jarsolutions.identity.user.infrastructure.out.persistence.UserEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.PermissionEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserApplicationAccessEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ClientType;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.Protocol;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
 
 /** Creates and flushes the rows most persistence tests need. */
 public class PersistenceFixtures {
