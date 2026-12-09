@@ -117,8 +117,9 @@ com.jarsolutions.identity
       The admin console pages (`/admin`, `/admin/register`) stay in
       `administrator.infrastructure.in.web` until the sign-in code they use moves
       (tasks 4 and 7), so `AdminSessions` and `AdminPrincipal` need not become public.
-- [ ] Add the directory's query ports (`port/in`) used by the other contexts, and
-      their services.
+- [x] Add the directory's query ports (`port/in`) used by the other contexts, and
+      their services: `ApplicationQuery`, `UserQuery`, `AccessQuery` and
+      `TenantAdministratorQuery`.
 - [ ] Create `authentication` sign-in: move the user sign-in code and the
       administrator sign-in code, and give it its own outbound port to the
       directory, implemented in `infrastructure/out/directory`.
@@ -250,6 +251,31 @@ Record each decision as it is made, newest last.
   into its own domain.
 - **Consequences:** the test fails until the move is complete: three of its six
   rules fail on the current layout.
+
+### 2026-12-09: Directory query ports return views
+
+- **Context:** the other contexts may depend only on the directory's
+  `application/port/in`, so its queries cannot return the directory's domain
+  records (`User`, `Application`, `TenantAdministrator`).
+- **Decision:** each query port returns a view record that lives beside it in
+  `port/in`: `ApplicationView`, `UserView` and `AdministratorView`. A view carries
+  what the other contexts need, flattened for them:
+  - `ApplicationView` has `publicClient` and `oidc` flags instead of the
+    directory's `ClientType` and `Protocol` enums;
+  - `AdministratorView` carries the tenant's name, so administrator sign-in no
+    longer needs a tenant lookup of its own.
+  Views include the password hash, because checking it is the `authentication`
+  context's job.
+- **Alternatives considered:**
+  - Moving the domain records into `port/in`: rejected, because they would stop
+    being the directory's own model.
+  - One query port per consumer (sign-in, tokens): rejected for now, because both
+    need nearly the same data. Each consumer still shapes it through its own
+    outbound port and adapter (see
+    [Communication between contexts](#2026-12-08-communication-between-contexts)).
+- **Consequences:** the views look like the domain records today; they can diverge
+  when the domain gains rules (see the task that moves sign-in rules into the
+  `directory` domain).
 
 ## Closed
 
