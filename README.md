@@ -37,18 +37,39 @@ no separate frontend project. See [Frontend](docs/identity.md#frontend).
 
 1. Copy `.env.example` to `.env` and `.env.local`, fill in the database credentials,
    and set `SIGNING_KEY_ENCRYPTION_KEY` in `.env.local` (`openssl rand -base64 32`).
-2. Start PostgreSQL and the application with devenv.
-3. With `LIQUIBASE_CONTEXTS=dev`, demo data is loaded (see
-   [Development data](docs/authentication.md#development-data)):
-   - sign in to the admin console at <http://localhost:8082/admin> as `admin` /
-     `admin-password`, or, with `ADMIN_REGISTRATION_ENABLED=true`, create a new tenant
-     at <http://localhost:8082/admin/register>;
-   - sign in as a user by starting an authorization request for `demo-app`, for
-     example with an OpenID Connect (OIDC) client library or by opening
-     `http://localhost:8082/oauth2/authorize?response_type=code&client_id=demo-app&redirect_uri=http://127.0.0.1:3000/callback&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256`,
-     then signing in as `alice` / `alice-password`. The browser is redirected to the
-     callback with a code; the matching Proof Key for Code Exchange (PKCE) verifier
-     is `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`.
+2. Start PostgreSQL in one terminal:
+   ```
+   devenv up
+   ```
+3. Start the application in another terminal; it waits for the database and listens
+   on <http://localhost:8082>:
+   ```
+   devenv shell
+   server
+   ```
+4. With `LIQUIBASE_CONTEXTS=dev`, demo data is loaded (see
+   [Development data](docs/authentication.md#development-data)).
+
+### Pages
+
+| Page | URL | How to use it |
+|---|---|---|
+| Admin console login | <http://localhost:8082/admin/login> | Sign in as `admin` / `admin-password`; you land on <http://localhost:8082/admin> |
+| Tenant registration | <http://localhost:8082/admin/register> | Creates a tenant and its first administrator, then signs them in. Needs `ADMIN_REGISTRATION_ENABLED=true`; otherwise it answers 404 Not Found |
+| User login | <http://localhost:8082/login> | Reached through an authorization request, see below. Opened directly, it only asks you to start from an application |
+
+To see the user login page, start an authorization request for `demo-app`, for
+example with an OpenID Connect (OIDC) client library or by opening:
+
+```
+http://localhost:8082/oauth2/authorize?response_type=code&client_id=demo-app&redirect_uri=http://127.0.0.1:3000/callback&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
+```
+
+It redirects to `/login`. Sign in as `alice` / `alice-password`, and the browser is
+redirected to `http://127.0.0.1:3000/callback?code=...`; the page does not load
+unless something listens there, but the code is in the address bar. The matching
+Proof Key for Code Exchange (PKCE) verifier is
+`dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`.
 
 Tests need Docker: `./mvnw test`.
 
