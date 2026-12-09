@@ -8,15 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserApplicationAccessEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserRoleEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationCallEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceFixtures;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceTest;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationCallEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserApplicationAccessEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserRoleEntity;
 
 @PersistenceTest
 class TenantJpaRepositoryTest {

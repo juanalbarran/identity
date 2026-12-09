@@ -7,11 +7,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jarsolutions.identity.common.infrastructure.out.persistence.ConstraintViolations;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantAdministratorPort;
 import com.jarsolutions.identity.directory.application.port.out.SaveTenantAdministratorPort;
 import com.jarsolutions.identity.directory.domain.tenant.AdministratorUsernameTakenException;
 import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
-import com.jarsolutions.identity.common.infrastructure.out.persistence.ConstraintViolations;
 
 @Component
 class TenantAdministratorPersistenceAdapter implements LoadTenantAdministratorPort, SaveTenantAdministratorPort {

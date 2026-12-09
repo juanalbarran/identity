@@ -7,9 +7,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
-import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
-import com.jarsolutions.identity.directory.domain.application.Application;
 import com.jarsolutions.identity.authentication.application.port.in.AuthenticateUserUseCase;
 import com.jarsolutions.identity.authentication.application.port.in.SignInSessionQuery;
 import com.jarsolutions.identity.authentication.application.port.in.TokenSubjectQuery;
@@ -18,7 +15,10 @@ import com.jarsolutions.identity.authentication.domain.AuthenticationResult;
 import com.jarsolutions.identity.authentication.domain.SignInRejection;
 import com.jarsolutions.identity.authentication.domain.TokenSubject;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
+import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
+import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.directory.application.port.out.LoadUserPort;
+import com.jarsolutions.identity.directory.domain.application.Application;
 import com.jarsolutions.identity.directory.domain.user.User;
 
 @Service

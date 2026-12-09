@@ -11,15 +11,15 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
-import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
-import com.jarsolutions.identity.directory.domain.application.Application;
-import com.jarsolutions.identity.directory.domain.application.ClientType;
-import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.authentication.domain.AuthenticationResult;
 import com.jarsolutions.identity.authentication.domain.SignInRejection;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
+import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
+import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.directory.application.port.out.LoadUserPort;
+import com.jarsolutions.identity.directory.domain.application.Application;
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.directory.domain.user.User;
 
 /** The sign-in rules, with the ports replaced by in-memory stubs. */

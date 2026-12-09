@@ -10,9 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceFixtures;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceTest;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
 

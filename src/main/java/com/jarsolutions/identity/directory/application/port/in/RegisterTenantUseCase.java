@@ -2,8 +2,8 @@ package com.jarsolutions.identity.directory.application.port.in;
 
 import jakarta.validation.Valid;
 
-import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
 import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
+import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
 
 public interface RegisterTenantUseCase {
 

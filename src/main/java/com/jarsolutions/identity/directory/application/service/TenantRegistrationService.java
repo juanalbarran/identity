@@ -4,18 +4,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
+import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantCommand;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantUseCase;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantAdministratorPort;
+import com.jarsolutions.identity.directory.application.port.out.LoadTenantPort;
 import com.jarsolutions.identity.directory.application.port.out.SaveTenantAdministratorPort;
+import com.jarsolutions.identity.directory.application.port.out.SaveTenantPort;
 import com.jarsolutions.identity.directory.domain.tenant.AdministratorUsernameTakenException;
 import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
-import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
-import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
-import com.jarsolutions.identity.directory.application.port.out.LoadTenantPort;
-import com.jarsolutions.identity.directory.application.port.out.SaveTenantPort;
 import com.jarsolutions.identity.directory.domain.tenant.Tenant;
+import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
 import com.jarsolutions.identity.directory.domain.tenant.TenantNameTakenException;
 
 @Service

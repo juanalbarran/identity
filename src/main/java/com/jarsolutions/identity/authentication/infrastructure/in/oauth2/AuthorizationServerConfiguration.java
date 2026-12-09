@@ -27,12 +27,12 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
-import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.authentication.application.port.in.AuthenticateUserUseCase;
 import com.jarsolutions.identity.authentication.application.port.in.SignInSessionQuery;
 import com.jarsolutions.identity.authentication.application.port.in.TokenSubjectQuery;
 import com.jarsolutions.identity.common.infrastructure.config.IdentityProperties;
 import com.jarsolutions.identity.common.infrastructure.config.SecurityChainOrder;
+import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.signingkey.application.port.in.GetSigningKeysQuery;
 
 /**

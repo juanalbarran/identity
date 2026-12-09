@@ -17,8 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.jarsolutions.identity.IntegrationFixtures;
 import com.jarsolutions.identity.IntegrationTest;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
+import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantAdministratorEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserEntity;
 

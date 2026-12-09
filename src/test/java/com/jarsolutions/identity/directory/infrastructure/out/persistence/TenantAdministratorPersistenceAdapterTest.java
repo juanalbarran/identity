@@ -9,10 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 
-import com.jarsolutions.identity.directory.domain.tenant.AdministratorUsernameTakenException;
-import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceFixtures;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceTest;
+import com.jarsolutions.identity.directory.domain.tenant.AdministratorUsernameTakenException;
+import com.jarsolutions.identity.directory.domain.tenant.TenantAdministrator;
 
 @PersistenceTest
 @Import(TenantAdministratorPersistenceAdapter.class)
