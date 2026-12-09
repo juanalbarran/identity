@@ -14,6 +14,8 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
+import com.jarsolutions.identity.issuance.domain.signingkey.SigningKeyStatus;
+
 /**
  * A key that signs tokens. To rotate, {@link #retire(Instant) retire} the active key
  * and save a new {@link SigningKeyStatus#ACTIVE} key in the same transaction: the

@@ -21,6 +21,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
+
 /**
  * A client registered by a tenant. The database enforces the configuration rules with
  * check constraints: Single Sign-On (SSO) requires {@link Protocol#OIDC},

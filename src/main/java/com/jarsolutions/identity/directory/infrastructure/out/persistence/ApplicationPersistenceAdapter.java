@@ -38,8 +38,8 @@ class ApplicationPersistenceAdapter implements LoadApplicationPort {
                 entity.getName(),
                 entity.getClientId(),
                 entity.getClientSecretHash(),
-                com.jarsolutions.identity.directory.domain.application.ClientType.valueOf(entity.getClientType().name()),
-                com.jarsolutions.identity.directory.domain.application.Protocol.valueOf(entity.getProtocol().name()),
+                entity.getClientType(),
+                entity.getProtocol(),
                 entity.isSsoEnabled(),
                 uris(entity.getRedirectUris(), RedirectUriType.REDIRECT),
                 uris(entity.getRedirectUris(), RedirectUriType.POST_LOGOUT));

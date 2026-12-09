@@ -10,6 +10,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceFixtures;
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceTest;
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
 
 @PersistenceTest

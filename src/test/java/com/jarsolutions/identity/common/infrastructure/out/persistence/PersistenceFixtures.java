@@ -4,10 +4,10 @@ import java.util.UUID;
 
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.ClientType;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.PermissionEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.Protocol;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.TenantEntity;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.UserApplicationAccessEntity;

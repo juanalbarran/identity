@@ -139,8 +139,10 @@ com.jarsolutions.identity
         `authentication` domain (`UserSession.mayBeReusedFor`);
   - [x] whether a user may sign in (enabled, has access) into the `directory`
         domain (`User.accessTo`, published as `AccessQuery.accessStatus`).
-- [ ] Make the JPA entities use the domain enums and delete the persistence copies
+- [x] Make the JPA entities use the domain enums and delete the persistence copies
       of `ClientType`, `Protocol` and `SigningKeyStatus`.
+      The constants were identical, so the database values do not change; the JPQL
+      query of `SigningKeyJpaRepository` names the domain enum.
 - [ ] Rename and move the tests to mirror the new packages; all 83 tests pass
       unchanged apart from packages and imports.
 - [ ] Check in the running app: user sign-in with Proof Key for Code Exchange

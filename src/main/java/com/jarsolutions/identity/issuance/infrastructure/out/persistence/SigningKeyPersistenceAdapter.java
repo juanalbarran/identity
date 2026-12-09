@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.jarsolutions.identity.issuance.application.port.out.SigningKeyPersistencePort;
 import com.jarsolutions.identity.issuance.domain.signingkey.SigningKey;
+import com.jarsolutions.identity.issuance.domain.signingkey.SigningKeyStatus;
 
 @Component
 class SigningKeyPersistenceAdapter implements SigningKeyPersistencePort {
@@ -41,7 +42,7 @@ class SigningKeyPersistenceAdapter implements SigningKeyPersistencePort {
                 entity.getAlgorithm(),
                 entity.getPublicKey(),
                 entity.getPrivateKeyEncrypted(),
-                com.jarsolutions.identity.issuance.domain.signingkey.SigningKeyStatus.valueOf(entity.getStatus().name()),
+                entity.getStatus(),
                 entity.getCreatedAt());
     }
 }

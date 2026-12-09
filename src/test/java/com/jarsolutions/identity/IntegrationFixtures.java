@@ -8,10 +8,10 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.ApplicationEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.ClientType;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.PermissionEntity;
-import com.jarsolutions.identity.directory.infrastructure.out.persistence.Protocol;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.RedirectUri;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.RedirectUriType;
 import com.jarsolutions.identity.directory.infrastructure.out.persistence.RoleEntity;

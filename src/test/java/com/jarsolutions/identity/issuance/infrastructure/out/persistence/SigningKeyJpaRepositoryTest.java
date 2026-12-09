@@ -12,6 +12,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.jarsolutions.identity.common.infrastructure.out.persistence.PersistenceTest;
+import com.jarsolutions.identity.issuance.domain.signingkey.SigningKeyStatus;
 
 @PersistenceTest
 class SigningKeyJpaRepositoryTest {
