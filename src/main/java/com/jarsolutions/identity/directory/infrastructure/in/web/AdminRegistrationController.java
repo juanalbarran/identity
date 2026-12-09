@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.infrastructure.in.web;
+package com.jarsolutions.identity.directory.infrastructure.in.web;
 
 import java.util.Objects;
 
@@ -16,10 +16,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
+import com.jarsolutions.identity.authentication.application.port.in.AdminPrincipal;
+import com.jarsolutions.identity.authentication.application.port.in.SignInAdministratorUseCase;
 import com.jarsolutions.identity.common.infrastructure.config.IdentityProperties;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantCommand;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantUseCase;
+import com.jarsolutions.identity.directory.application.port.in.RegisteredAdministrator;
 import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
 
 /**
@@ -30,14 +32,15 @@ import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictExc
 class AdminRegistrationController {
 
     private final RegisterTenantUseCase registerTenant;
-    private final AdminSessions sessions;
+    private final SignInAdministratorUseCase signIn;
     private final Validator validator;
     private final boolean enabled;
 
-    AdminRegistrationController(RegisterTenantUseCase registerTenant, AdminSessions sessions, Validator validator,
+    AdminRegistrationController(RegisterTenantUseCase registerTenant, SignInAdministratorUseCase signIn,
+            Validator validator,
             IdentityProperties properties) {
         this.registerTenant = registerTenant;
-        this.sessions = sessions;
+        this.signIn = signIn;
         this.validator = validator;
         this.enabled = properties.admin().registrationEnabled();
     }
@@ -71,7 +74,7 @@ class AdminRegistrationController {
             return "admin/register";
         }
 
-        SignedInAdministrator registered;
+        RegisteredAdministrator registered;
         try {
             registered = registerTenant.register(command);
         } catch (RegistrationConflictException e) {
@@ -84,7 +87,8 @@ class AdminRegistrationController {
             form.clearPasswords();
             return "admin/register";
         }
-        sessions.signIn(registered, request, response);
+        signIn.signIn(new AdminPrincipal(registered.administratorId(), registered.tenantId(),
+                registered.tenantName(), registered.username()), request, response);
         return "redirect:/admin";
     }
 

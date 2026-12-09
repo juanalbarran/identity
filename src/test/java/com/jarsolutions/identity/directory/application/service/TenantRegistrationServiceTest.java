@@ -15,9 +15,9 @@ import jakarta.validation.Validator;
 
 import org.junit.jupiter.api.Test;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantCommand;
+import com.jarsolutions.identity.directory.application.port.in.RegisteredAdministrator;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantAdministratorPort;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantPort;
 import com.jarsolutions.identity.directory.application.port.out.SaveTenantAdministratorPort;
@@ -95,7 +95,7 @@ class TenantRegistrationServiceTest {
 
     @Test
     void registersATenantAndItsFirstAdministrator() {
-        SignedInAdministrator registered = service.register(
+        RegisteredAdministrator registered = service.register(
                 new RegisterTenantCommand("  Acme Corp ", " Ana.Admin ", "Ana@Example.COM", PASSWORD));
 
         assertThat(registered.tenantName()).isEqualTo("Acme Corp");

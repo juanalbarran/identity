@@ -4,10 +4,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantCommand;
 import com.jarsolutions.identity.directory.application.port.in.RegisterTenantUseCase;
+import com.jarsolutions.identity.directory.application.port.in.RegisteredAdministrator;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantAdministratorPort;
 import com.jarsolutions.identity.directory.application.port.out.LoadTenantPort;
 import com.jarsolutions.identity.directory.application.port.out.SaveTenantAdministratorPort;
@@ -40,7 +40,7 @@ class TenantRegistrationService implements RegisterTenantUseCase {
 
     @Override
     @Transactional
-    public SignedInAdministrator register(RegisterTenantCommand command) {
+    public RegisteredAdministrator register(RegisterTenantCommand command) {
         // Checked first so both conflicts are reported at once in the usual case
         boolean tenantNameTaken = loadTenants.existsByName(command.tenantName());
         boolean usernameTaken = loadAdministrators.existsByUsername(command.username());
@@ -52,7 +52,7 @@ class TenantRegistrationService implements RegisterTenantUseCase {
             Tenant tenant = saveTenants.create(command.tenantName());
             TenantAdministrator administrator = saveAdministrators.create(
                     tenant.id(), command.username(), command.email(), passwords.hash(command.password()));
-            return new SignedInAdministrator(administrator.id(), tenant.id(), tenant.name(), administrator.username());
+            return new RegisteredAdministrator(administrator.id(), tenant.id(), tenant.name(), administrator.username());
         } catch (TenantNameTakenException e) {
             throw new RegistrationConflictException(true, false);
         } catch (AdministratorUsernameTakenException e) {

@@ -11,68 +11,48 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.jarsolutions.identity.authentication.application.port.out.LoadUserAccountPort;
 import com.jarsolutions.identity.authentication.domain.AuthenticationResult;
+import com.jarsolutions.identity.authentication.domain.SignInApplication;
 import com.jarsolutions.identity.authentication.domain.SignInRejection;
+import com.jarsolutions.identity.authentication.domain.UserAccount;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
-import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
-import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
-import com.jarsolutions.identity.directory.application.port.out.LoadUserPort;
-import com.jarsolutions.identity.directory.domain.application.Application;
-import com.jarsolutions.identity.directory.domain.application.ClientType;
-import com.jarsolutions.identity.directory.domain.application.Protocol;
-import com.jarsolutions.identity.directory.domain.user.User;
 
 /** The sign-in rules, with the ports replaced by in-memory stubs. */
 class AuthenticationServiceTest {
 
     private final UUID tenantId = UUID.randomUUID();
-    private final Application app = application("app", true);
-    private final Map<String, Application> applications = new HashMap<>(Map.of(app.clientId(), app));
-    private final Map<UUID, User> users = new HashMap<>();
+    private final Map<String, SignInApplication> applications = new HashMap<>();
+    private final SignInApplication app = application("app", true);
+    private final Map<UUID, UserAccount> users = new HashMap<>();
     private final Set<String> access = new HashSet<>();
     private final CountingHasher hasher = new CountingHasher();
 
     private final AuthenticationService service = new AuthenticationService(
-            new LoadApplicationPort() {
+            clientId -> Optional.ofNullable(applications.get(clientId)),
+            new LoadUserAccountPort() {
                 @Override
-                public Optional<Application> findById(UUID id) {
-                    return applications.values().stream().filter(a -> a.id().equals(id)).findFirst();
-                }
-
-                @Override
-                public Optional<Application> findByClientId(String clientId) {
-                    return Optional.ofNullable(applications.get(clientId));
-                }
-            },
-            new LoadUserPort() {
-                @Override
-                public Optional<User> findById(UUID id) {
+                public Optional<UserAccount> findById(UUID id) {
                     return Optional.ofNullable(users.get(id));
                 }
 
                 @Override
-                public Optional<User> findByTenantIdAndUsername(UUID tenant, String username) {
+                public Optional<UserAccount> findByTenantIdAndUsername(UUID tenant, String username) {
                     return users.values().stream()
                             .filter(u -> u.tenantId().equals(tenant) && u.username().equals(username))
                             .findFirst();
                 }
-            },
-            new LoadAccessPort() {
+
                 @Override
                 public boolean hasAccess(UUID userId, UUID applicationId) {
                     return access.contains(userId + "/" + applicationId);
-                }
-
-                @Override
-                public Set<String> permissionNames(UUID userId, UUID applicationId) {
-                    return Set.of("p");
                 }
             },
             hasher);
 
     @Test
     void authenticatesAUserWithAccess() {
-        User user = user("alice", true);
+        UserAccount user = user("alice", true);
         grant(user, app);
 
         AuthenticationResult result = service.authenticate("app", "  Alice ", "pw");
@@ -106,11 +86,9 @@ class AuthenticationServiceTest {
 
     @Test
     void sessionIsReusedOnlyWhereSingleSignOnAllowsIt() {
-        Application otherSso = application("other-sso", true);
-        Application noSso = application("no-sso", false);
-        applications.put(otherSso.clientId(), otherSso);
-        applications.put(noSso.clientId(), noSso);
-        User user = user("dave", true);
+        SignInApplication otherSso = application("other-sso", true);
+        SignInApplication noSso = application("no-sso", false);
+        UserAccount user = user("dave", true);
         grant(user, app);
         grant(user, otherSso);
         grant(user, noSso);
@@ -125,12 +103,10 @@ class AuthenticationServiceTest {
 
     @Test
     void sessionIsNotReusedAcrossTenantsOrWithoutAccess() {
-        Application foreign = new Application(UUID.randomUUID(), UUID.randomUUID(), "foreign", "foreign", null,
-                ClientType.PUBLIC, Protocol.OIDC, true, Set.of(), Set.of());
-        applications.put(foreign.clientId(), foreign);
-        Application ungranted = application("ungranted", true);
-        applications.put(ungranted.clientId(), ungranted);
-        User user = user("erin", true);
+        SignInApplication foreign = new SignInApplication(UUID.randomUUID(), UUID.randomUUID(), "foreign", true);
+        applications.put("foreign", foreign);
+        SignInApplication ungranted = application("ungranted", true);
+        UserAccount user = user("erin", true);
         grant(user, app);
         grant(user, foreign);
 
@@ -138,30 +114,20 @@ class AuthenticationServiceTest {
         assertThat(service.canReuseSession(user.id(), Optional.of("app"), "ungranted")).isFalse();
     }
 
-    @Test
-    void tokenSubjectIsEmptyForADisabledUser() {
-        User enabled = user("frank", true);
-        User disabled = user("grace", false);
-        grant(enabled, app);
-        grant(disabled, app);
-
-        assertThat(service.tokenSubject(enabled.id(), app.id())).hasValueSatisfying(subject ->
-                assertThat(subject.permissions()).containsExactly("p"));
-        assertThat(service.tokenSubject(disabled.id(), app.id())).isEmpty();
+    /** An application of the test tenant, registered under its client id. */
+    private SignInApplication application(String clientId, boolean sso) {
+        SignInApplication application = new SignInApplication(UUID.randomUUID(), tenantId, clientId, sso);
+        applications.put(clientId, application);
+        return application;
     }
 
-    private Application application(String clientId, boolean sso) {
-        return new Application(UUID.randomUUID(), tenantId, clientId, clientId, null,
-                ClientType.PUBLIC, Protocol.OIDC, sso, Set.of(), Set.of());
-    }
-
-    private User user(String username, boolean enabled) {
-        User user = new User(UUID.randomUUID(), tenantId, username, null, false, "hash:pw", enabled);
+    private UserAccount user(String username, boolean enabled) {
+        UserAccount user = new UserAccount(UUID.randomUUID(), tenantId, username, "hash:pw", enabled);
         users.put(user.id(), user);
         return user;
     }
 
-    private void grant(User user, Application application) {
+    private void grant(UserAccount user, SignInApplication application) {
         access.add(user.id() + "/" + application.id());
     }
 

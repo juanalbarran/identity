@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.infrastructure.in.web;
+package com.jarsolutions.identity.authentication.infrastructure.in.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,14 +11,15 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
+import com.jarsolutions.identity.authentication.application.port.in.AdminPrincipal;
+import com.jarsolutions.identity.authentication.application.port.in.SignInAdministratorUseCase;
 
 /**
  * Where the admin console keeps its sign-in: a session attribute of its own, separate
  * from the user sign-in's.
  */
 @Component
-class AdminSessions {
+class AdminSessions implements SignInAdministratorUseCase {
 
     static final String SECURITY_CONTEXT_ATTRIBUTE = "IDENTITY_ADMIN_SECURITY_CONTEXT";
 
@@ -37,7 +38,8 @@ class AdminSessions {
      * Signs an administrator in, as a successful form login would: a new session id
      * against session fixation, then the authentication stored in the admin attribute.
      */
-    void signIn(SignedInAdministrator administrator, HttpServletRequest request, HttpServletResponse response) {
+    @Override
+    public void signIn(AdminPrincipal administrator, HttpServletRequest request, HttpServletResponse response) {
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }

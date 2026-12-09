@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.infrastructure.in.web;
+package com.jarsolutions.identity.directory.infrastructure.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;

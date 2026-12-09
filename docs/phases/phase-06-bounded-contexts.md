@@ -120,15 +120,19 @@ com.jarsolutions.identity
 - [x] Add the directory's query ports (`port/in`) used by the other contexts, and
       their services: `ApplicationQuery`, `UserQuery`, `AccessQuery` and
       `TenantAdministratorQuery`.
-- [ ] Create `authentication` sign-in: move the user sign-in code and the
+- [x] Create `authentication` sign-in: move the user sign-in code and the
       administrator sign-in code, and give it its own outbound port to the
-      directory, implemented in `infrastructure/out/directory`.
+      directory, implemented in `infrastructure/out/directory`. Done together with
+      the registration task below. `TokenSubjectQuery` now has its own
+      `TokenSubjectService`, ready to move to `issuance`. The user sign-in classes
+      in `infrastructure/in/oauth2` move to `in/web` with the chain split.
 - [ ] Split the user sign-in security chain out of `AuthorizationServerConfiguration`
       into an `authentication` configuration.
 - [ ] Create `issuance`: move the token parts of `authentication` and all of
       `signingkey`, with its own outbound port to the directory.
-- [ ] Let the registration controller sign the new administrator in through an
-      `authentication` inbound port instead of using `AdminSessions` directly.
+- [x] Let the registration controller sign the new administrator in through an
+      `authentication` inbound port instead of using `AdminSessions` directly
+      (`SignInAdministratorUseCase`).
 - [ ] Move rules into the domain where they belong to one aggregate. At least:
   - [ ] the session reuse rule (same tenant, both applications allow SSO) into the
         `authentication` domain;
@@ -276,6 +280,61 @@ Record each decision as it is made, newest last.
 - **Consequences:** the views look like the domain records today; they can diverge
   when the domain gains rules (see the task that moves sign-in rules into the
   `directory` domain).
+
+### 2026-12-09: Admin console pages and sign-in
+
+- **Context:** the admin console's registration page and home page belong to
+  `directory`, but they depend on the admin console sign-in, which belongs to
+  `authentication`: the home page shows the signed-in administrator, and
+  registration signs the new administrator in.
+- **Decision:**
+  - `AdminPrincipal`, the administrator held by the session, moves to
+    `authentication/application/port/in`. It is a plain record with no Spring
+    types, and it is what other contexts see as the signed-in administrator.
+  - A new inbound port, `SignInAdministratorUseCase`, signs in an administrator the
+    caller has just identified. `AdminSessions` implements it. It takes the servlet
+    request and response, because the sign-in lives in the browser session.
+  - `RegisterTenantUseCase` returns the directory's own `RegisteredAdministrator`
+    instead of `authentication`'s `SignedInAdministrator`. The registration
+    controller turns it into an `AdminPrincipal`.
+  - `AdminController` is split: `AdminLoginController` (`/admin/login`) stays in
+    `authentication`, and `AdminHomeController` (`/admin`) moves to `directory`.
+- **Alternatives considered:**
+  - Keep the registration and home pages in `authentication`: rejected, because
+    they will grow into the tenant management pages of the admin console.
+  - Redirect to `/admin/login` after registration instead of signing in: rejected,
+    because it changes behaviour.
+  - A servlet-free port with the session handled by an outbound port: rejected as
+    indirection with no gain, since every caller is a web adapter.
+- **Consequences:** `authentication`'s inbound ports depend on the servlet API in
+  this one place. Sessions created before this change hold the old
+  `AdminPrincipal` class name, so administrators sign in again after a restart.
+
+### 2026-12-09: Sign-in reads the directory through its own ports
+
+- **Context:** user and administrator sign-in read applications, users, access
+  and administrators, which the directory owns.
+- **Decision:** `authentication` defines `LoadSignInApplicationPort`,
+  `LoadUserAccountPort` and `LoadAdministratorAccountPort`, returning its own domain
+  types `SignInApplication`, `UserAccount` and `AdministratorAccount`.
+  `DirectoryAccountsAdapter`, in `infrastructure/out/directory`, implements all
+  three with the directory's query ports. Administrator sign-in no longer looks up
+  the tenant itself, because `AdministratorAccount` carries the tenant name.
+- **Alternatives considered:** one adapter per port: rejected for now, because the
+  three are small and read from the same place.
+- **Consequences:** `AuthenticationServiceTest` stubs the new ports instead of the
+  directory's; its assertions are unchanged.
+
+### 2026-12-09: Architecture rules allow an empty context
+
+- **Context:** ArchUnit fails a rule that matches no classes. Before `issuance`
+  existed, its part of the per-context rules failed that way, and the failure
+  stopped the parts for `directory` and `authentication` from being reported.
+- **Decision:** the per-context rules accept a context without classes
+  (`allowEmptyShould`).
+- **Consequences:** a misspelt context name would no longer fail those rules, but
+  `topLevelPackagesAreContexts` still fails for any class outside the known
+  contexts.
 
 ## Closed
 

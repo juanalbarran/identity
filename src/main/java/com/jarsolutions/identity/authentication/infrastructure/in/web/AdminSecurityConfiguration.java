@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.infrastructure.in.web;
+package com.jarsolutions.identity.authentication.infrastructure.in.web;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
-import com.jarsolutions.identity.administrator.application.port.in.AuthenticateAdministratorUseCase;
+import com.jarsolutions.identity.authentication.application.port.in.AuthenticateAdministratorUseCase;
 import com.jarsolutions.identity.common.infrastructure.config.SecurityChainOrder;
 
 /**

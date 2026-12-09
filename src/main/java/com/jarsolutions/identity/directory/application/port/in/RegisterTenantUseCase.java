@@ -2,7 +2,6 @@ package com.jarsolutions.identity.directory.application.port.in;
 
 import jakarta.validation.Valid;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
 import com.jarsolutions.identity.directory.domain.tenant.RegistrationConflictException;
 
 public interface RegisterTenantUseCase {
@@ -15,5 +14,5 @@ public interface RegisterTenantUseCase {
      * @throws jakarta.validation.ConstraintViolationException if the command breaks a
      *     validation rule
      */
-    SignedInAdministrator register(@Valid RegisterTenantCommand command);
+    RegisteredAdministrator register(@Valid RegisterTenantCommand command);
 }

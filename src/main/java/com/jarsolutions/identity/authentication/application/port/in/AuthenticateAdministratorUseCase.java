@@ -1,8 +1,8 @@
-package com.jarsolutions.identity.administrator.application.port.in;
+package com.jarsolutions.identity.authentication.application.port.in;
 
 import java.util.Optional;
 
-import com.jarsolutions.identity.administrator.domain.SignedInAdministrator;
+import com.jarsolutions.identity.authentication.domain.SignedInAdministrator;
 
 public interface AuthenticateAdministratorUseCase {
 

@@ -48,6 +48,11 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage(ROOT + ".*.infrastructure..")
             .because("dependencies point inwards");
 
+    /*
+     * The per-context rules below allow a context without classes, so that one empty
+     * context does not stop the others from being checked. A misspelt context still
+     * fails topLevelPackagesAreContexts.
+     */
     @ArchTest
     static final ArchRule contextsMeetOnlyAtInboundPorts = CompositeArchRule.of(
             CONTEXTS.stream().map(ArchitectureTest::onlyInboundPortsOfOtherContexts).toList());
@@ -70,7 +75,8 @@ class ArchitectureTest {
                         .and(not(resideInAnyPackage(others.stream()
                                 .map(other -> ROOT + "." + other + ".application.port.in..")
                                 .toArray(String[]::new)))))
-                .because("a context uses another context only through its inbound ports");
+                .because("a context uses another context only through its inbound ports")
+                .allowEmptyShould(true);
     }
 
     private static ArchRule otherContextsOnlyFromInfrastructure(String context) {
@@ -78,7 +84,8 @@ class ArchitectureTest {
                 .that().resideInAnyPackage(
                         ROOT + "." + context + ".domain..", ROOT + "." + context + ".application..")
                 .should().dependOnClassesThat().resideInAnyPackage(packagesOf(others(context)))
-                .because("an adapter translates another context's types into this context's own");
+                .because("an adapter translates another context's types into this context's own")
+                .allowEmptyShould(true);
     }
 
     private static List<String> others(String context) {

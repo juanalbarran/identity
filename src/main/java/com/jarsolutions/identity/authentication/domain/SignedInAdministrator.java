@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.domain;
+package com.jarsolutions.identity.authentication.domain;
 
 import java.util.UUID;
 

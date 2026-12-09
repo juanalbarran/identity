@@ -1,4 +1,4 @@
-package com.jarsolutions.identity.administrator.infrastructure.in.web;
+package com.jarsolutions.identity.directory.infrastructure.in.web;
 
 /** The registration page's fields, as typed. Validated through {@code RegisterTenantCommand}. */
 class RegistrationForm {
