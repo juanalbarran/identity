@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import com.jarsolutions.identity.authentication.application.port.in.SignInSessionQuery;
 import com.jarsolutions.identity.authentication.domain.SignInRejection;
-import com.jarsolutions.identity.authentication.infrastructure.in.oauth2.SignInRejectedException;
+import com.jarsolutions.identity.authentication.infrastructure.in.web.SignInRejectedException;
 
 /**
  * The user login page. It shows the application being signed in to, taken from the

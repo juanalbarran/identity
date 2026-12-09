@@ -126,10 +126,11 @@ com.jarsolutions.identity
       the registration task below. `TokenSubjectQuery` now has its own
       `TokenSubjectService`, ready to move to `issuance`. The user sign-in classes
       in `infrastructure/in/oauth2` move to `in/web` with the chain split.
-- [ ] Split the user sign-in security chain out of `AuthorizationServerConfiguration`
-      into an `authentication` configuration.
-- [ ] Create `issuance`: move the token parts of `authentication` and all of
-      `signingkey`, with its own outbound port to the directory.
+- [x] Split the user sign-in security chain out of `AuthorizationServerConfiguration`
+      into an `authentication` configuration (`UserSignInSecurityConfiguration`).
+- [x] Create `issuance`: move the token parts of `authentication` and all of
+      `signingkey`, with its own outbound port to the directory. The architecture
+      test passes from here on.
 - [x] Let the registration controller sign the new administrator in through an
       `authentication` inbound port instead of using `AdminSessions` directly
       (`SignInAdministratorUseCase`).
@@ -335,6 +336,47 @@ Record each decision as it is made, newest last.
 - **Consequences:** a misspelt context name would no longer fail those rules, but
   `topLevelPackagesAreContexts` still fails for any class outside the known
   contexts.
+
+### 2026-12-09: User session guard
+
+- **Context:** before the authorization endpoint (`issuance`), a filter decides
+  whether the browser's user session may be reused for the requested application.
+  Reading that session is `authentication`'s knowledge: the user id is the
+  principal's name and the details are the client id it signed in for. The filter
+  was built inside the authorization server chain.
+- **Decision:** split it in two.
+  - `authentication` exposes `UserSessionGuard` in `application/port/in`, with
+    `check(request, response)`: discard the session's sign-in when it may not be
+    reused. `SessionReuseGuard`, in `infrastructure/in/web`, implements it.
+  - `issuance` keeps `UserSessionGuardFilter`, which only decides when to run the
+    check (the authorization endpoint) and calls the port.
+- **Alternatives considered:**
+  - Expose the filter itself as a bean: rejected, because Spring Boot registers
+    every `Filter` bean for every request.
+  - An extension point in `common`: rejected, because it hides a dependency
+    between two contexts in shared code.
+  - Let `issuance` read the session itself: rejected, because it would depend on
+    how `authentication` stores the sign-in.
+- **Consequences:** the second inbound port that takes servlet types, as in
+  [Admin console pages and sign-in](#2026-12-09-admin-console-pages-and-sign-in).
+
+### 2026-12-09: Issuance reads the directory through its own ports
+
+- **Context:** the registered clients and the token claims read applications,
+  users, access and permissions from the directory.
+- **Decision:** `issuance` defines `LoadClientApplicationPort` and
+  `LoadTokenUserPort`, returning its own `domain/client/ClientApplication` and
+  `domain/token/TokenUser`. `DirectoryClientsAdapter` and
+  `DirectoryTokenUsersAdapter`, in `infrastructure/out/directory`, implement them
+  with the directory's query ports. `ApplicationRegisteredClientRepository`, an
+  inbound adapter of Spring Authorization Server, uses `LoadClientApplicationPort`
+  directly, as it used the directory's port before.
+- **Alternatives considered:** an inbound query port in front of
+  `LoadClientApplicationPort`: rejected for now, as a pass-through with no rule in
+  it.
+- **Consequences:** `issuance/domain` has a third aggregate, `client`, not listed in
+  the target layout. `TokenSubjectServiceTest` stubs the new port; its assertion is
+  unchanged.
 
 ## Closed
 
