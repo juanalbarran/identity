@@ -1,0 +1,209 @@
+# Phase 06: Bounded contexts
+
+**Status:** Planned
+**Started:** 2026-12-08
+**Closed:** YYYY-MM-DD
+
+## Goal
+
+Reorganize the code from packages that follow the database tables into bounded
+contexts that follow business capabilities. Each context owns its rules and talks to
+the others only through ports, so the admin console, sign-in and token phases that
+come next each grow inside one context. Behaviour does not change.
+
+## Scope
+
+### In scope
+
+- Three bounded contexts under `com.jarsolutions.identity`, plus `common` (see
+  [Bounded contexts](#2026-12-08-bounded-contexts-instead-of-table-packages)):
+  - `directory`: tenant administration. What exists in a tenant and who has
+    access to what.
+  - `authentication`: proving who someone is. User and administrator sign-in,
+    sessions, and Single Sign-On (SSO).
+  - `issuance`: tokens and the keys that sign them.
+- Inside each context, the domain is grouped by aggregate (`domain/tenant`,
+  `domain/user`, ...).
+- Ports between contexts, so that no context imports another context's domain,
+  outbound ports or infrastructure (see
+  [Communication between contexts](#2026-12-08-communication-between-contexts)).
+- Moving rules that now live in services or adapters into domain objects, where
+  they belong to one aggregate.
+- Removing the duplicated `ClientType`, `Protocol` and `SigningKeyStatus` enums.
+- An architecture test that enforces the boundaries.
+- Moving the tests and updating the documentation to match.
+
+### Out of scope
+
+- Any change to behaviour, endpoints, templates, configuration or the database
+  schema. Liquibase changelogs stay as they are.
+- New features, such as user and application management in the admin console.
+- Splitting the contexts into separate Maven modules or services.
+
+## Target layout
+
+```
+com.jarsolutions.identity
+├── directory/
+│   ├── domain/
+│   │   ├── tenant/           Tenant, TenantAdministrator, name and username conflicts
+│   │   ├── user/             User
+│   │   ├── application/      Application, ClientType, Protocol
+│   │   └── access/           access grants, roles, permissions
+│   ├── application/
+│   │   ├── port/in/          RegisterTenantUseCase, RegisterTenantCommand,
+│   │   │                     directory queries used by the other contexts
+│   │   ├── port/out/         load and save ports for each aggregate
+│   │   └── service/          TenantRegistrationService, query services
+│   └── infrastructure/
+│       ├── in/web/           admin console pages: /admin, /admin/register
+│       └── out/persistence/  every entity and repository except signing keys
+├── authentication/
+│   ├── domain/               AuthenticatedUser, SignInRejection, AuthenticationResult,
+│   │                         SignedInAdministrator, session reuse rule
+│   ├── application/
+│   │   ├── port/in/          AuthenticateUserUseCase, AuthenticateAdministratorUseCase,
+│   │   │                     SignInSessionQuery
+│   │   ├── port/out/         what sign-in needs from the directory
+│   │   └── service/          AuthenticationService, AdministratorAuthenticationService
+│   └── infrastructure/
+│       ├── in/web/           /login, /admin/login, sign-in security chains,
+│       │                     authentication providers, sessions, session guard filter
+│       └── out/directory/    adapters from the directory's query ports
+├── issuance/
+│   ├── domain/
+│   │   ├── token/            TokenSubject
+│   │   └── signingkey/       SigningKey, SigningKeyStatus, KeyMaterial
+│   ├── application/
+│   │   ├── port/in/          TokenSubjectQuery, EnsureActiveSigningKeyUseCase,
+│   │   │                     GetSigningKeysQuery
+│   │   ├── port/out/         what tokens need from the directory, signing key ports
+│   │   └── service/          token subject service, SigningKeyService
+│   └── infrastructure/
+│       ├── in/oauth2/        authorization server chain, registered clients, claims
+│       │                     customizer, user info mapper, JSON Web Key (JWK) source
+│       ├── in/startup/       SigningKeyBootstrap
+│       ├── out/crypto/       RsaKeyPairGenerator, AesGcmPrivateKeyCipher
+│       ├── out/persistence/  signing key entity, repository and adapter
+│       └── out/directory/    adapters from the directory's query ports
+└── common/                   unchanged: properties, password hashing, chain order,
+                              constraint helpers
+```
+
+## Where the current code goes
+
+| Current package | New place |
+|---|---|
+| `tenant` | `directory` (`domain/tenant`, persistence) |
+| `administrator` domain, ports, persistence | `directory` (`domain/tenant`, persistence) |
+| `administrator` registration (service, command, controller, form) | `directory` |
+| `administrator` home page (`AdminController#home`) | `directory/infrastructure/in/web` |
+| `administrator` sign-in (use case, service, provider, principal, sessions, security chain, `/admin/login`) | `authentication` |
+| `user` | `directory` (`domain/user`, persistence) |
+| `application` | `directory` (`domain/application`, persistence) |
+| `access` | `directory` (`domain/access`, persistence) |
+| `authentication` sign-in (service, filter, provider, `/login`, user sign-in chain) | `authentication` |
+| `authentication` token parts (`TokenSubjectQuery`, claims customizer, user info mapper, registered clients, JWK source, authorization server chain) | `issuance` |
+| `signingkey` | `issuance` (`domain/signingkey`) |
+
+## Tasks
+
+- [ ] Add the architecture test dependency (ArchUnit) and write the rules first, so
+      they fail on the current layout and pass at the end (see
+      [Enforce boundaries with a test](#2026-12-08-enforce-boundaries-with-a-test)).
+- [ ] Create `directory` and move `tenant`, `administrator` (except sign-in),
+      `user`, `application` and `access` into it, grouping the domain by aggregate.
+      Persistence classes move as a whole, so repositories stay package-private.
+- [ ] Add the directory's query ports (`port/in`) used by the other contexts, and
+      their services.
+- [ ] Create `authentication` sign-in: move the user sign-in code and the
+      administrator sign-in code, and give it its own outbound port to the
+      directory, implemented in `infrastructure/out/directory`.
+- [ ] Split the user sign-in security chain out of `AuthorizationServerConfiguration`
+      into an `authentication` configuration.
+- [ ] Create `issuance`: move the token parts of `authentication` and all of
+      `signingkey`, with its own outbound port to the directory.
+- [ ] Let the registration controller sign the new administrator in through an
+      `authentication` inbound port instead of using `AdminSessions` directly.
+- [ ] Move rules into the domain where they belong to one aggregate. At least:
+  - [ ] the session reuse rule (same tenant, both applications allow SSO) into the
+        `authentication` domain;
+  - [ ] whether a user may sign in (enabled, has access) into the `directory`
+        domain.
+- [ ] Make the JPA entities use the domain enums and delete the persistence copies
+      of `ClientType`, `Protocol` and `SigningKeyStatus`.
+- [ ] Rename and move the tests to mirror the new packages; all 83 tests pass
+      unchanged apart from packages and imports.
+- [ ] Check in the running app: user sign-in with Proof Key for Code Exchange
+      (PKCE), SSO, admin sign-in, registration.
+- [ ] Update the root `package-info.java` and one `package-info.java` per context.
+- [ ] Update `docs/persistence.md` (feature table), `docs/authentication.md` (code
+      map) and `docs/identity.md` if it names packages; note in phase 03's
+      "Feature packages" decision that it is superseded by this phase.
+
+## Decisions
+
+Record each decision as it is made, newest last.
+
+### 2026-12-08: Bounded contexts instead of table packages
+
+- **Context:** phase 03 created one package per group of tables before any
+  behaviour existed. Phases 04 and 05 then showed the cost: `tenant`, `user`,
+  `application` and `access` hold only outbound ports and adapters, with no use
+  cases; `AuthenticationService` uses the ports of four other packages; tenant
+  registration lives in `administrator` but creates tenants; domain records mirror
+  rows and hold no rules.
+- **Decision:** organize the top level by bounded context: `directory`,
+  `authentication` and `issuance`, with `common` for shared technical code. Inside a
+  context, keep the hexagonal layers, and group the domain by aggregate.
+- **Alternatives considered:**
+  - Keep the table packages and only add services: rejected, because each new
+    admin console feature would again spread over several packages.
+  - Two contexts, with `issuance` folded into `authentication`: rejected for now,
+    because tokens and signing keys change for different reasons than sign-in
+    (token formats, key rotation). To confirm before implementation.
+  - One package per aggregate at the top level: rejected, this is close to what
+    exists today.
+- **Consequences:** this supersedes phase 03's
+  [Feature packages](phase-03-jpa-persistence.md#2026-12-08-feature-packages)
+  decision. The names `directory` and `issuance` are proposals, to confirm before
+  implementation.
+
+### 2026-12-08: Communication between contexts
+
+- **Context:** `authentication` and `issuance` need data that `directory` owns:
+  applications, users, access and permissions.
+- **Decision:** the context that needs the data defines an outbound port shaped
+  for its own use, such as "find the user who is signing in to this application".
+  An adapter in its `infrastructure/out/directory` implements that port by calling
+  the directory's inbound query ports, and translates the result into its own
+  domain types. No context imports another context's domain types, outbound ports
+  or infrastructure.
+- **Alternatives considered:**
+  - Calling the directory's outbound (persistence) ports directly, as today:
+    rejected, because it ties sign-in to the directory's storage.
+  - Shared domain types in `common`: rejected, because it turns `common` into a
+    second domain.
+- **Consequences:** a few small translation classes. The contexts can later move
+  into separate modules without rewriting their application code.
+
+### 2026-12-08: Enforce boundaries with a test
+
+- **Context:** phase 00 suggested an architecture test, and nothing currently stops
+  a class from reaching into another context.
+- **Decision:** add ArchUnit with rules for: layers point inwards; contexts depend
+  on each other only through `application/port/in`; `common` depends on no
+  context.
+- **Alternatives considered:** separate Maven modules, rejected as too heavy for
+  now; review only, rejected because the current layout shows that it drifts.
+- **Consequences:** a new test dependency, which must be downloaded once (builds run
+  offline with `./mvnw -o`).
+
+## Closed
+
+Fill in when the phase is complete.
+
+- **Summary:** what was delivered.
+- **Changes:** main modules, endpoints, migrations, or configuration affected.
+- **Deviations:** anything that differed from the original goal or scope, and why.
+- **Follow-ups:** work deferred to later phases.
