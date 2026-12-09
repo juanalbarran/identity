@@ -21,6 +21,7 @@ class TokenSubjectServiceTest {
     private final UUID applicationId = UUID.randomUUID();
     private final Map<UUID, TokenUser> users = new HashMap<>();
     private final Set<String> access = new HashSet<>();
+    private final Set<UUID> disabled = new HashSet<>();
 
     private final TokenSubjectService service = new TokenSubjectService(new LoadTokenUserPort() {
         @Override
@@ -29,8 +30,8 @@ class TokenSubjectServiceTest {
         }
 
         @Override
-        public boolean hasAccess(UUID userId, UUID application) {
-            return access.contains(userId + "/" + application);
+        public boolean mayUse(UUID userId, UUID application) {
+            return !disabled.contains(userId) && access.contains(userId + "/" + application);
         }
 
         @Override
@@ -52,8 +53,11 @@ class TokenSubjectServiceTest {
     }
 
     private TokenUser user(String username, boolean enabled) {
-        TokenUser user = new TokenUser(UUID.randomUUID(), tenantId, username, null, false, enabled);
+        TokenUser user = new TokenUser(UUID.randomUUID(), tenantId, username, null, false);
         users.put(user.id(), user);
+        if (!enabled) {
+            disabled.add(user.id());
+        }
         return user;
     }
 

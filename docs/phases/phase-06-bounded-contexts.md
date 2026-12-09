@@ -134,11 +134,11 @@ com.jarsolutions.identity
 - [x] Let the registration controller sign the new administrator in through an
       `authentication` inbound port instead of using `AdminSessions` directly
       (`SignInAdministratorUseCase`).
-- [ ] Move rules into the domain where they belong to one aggregate. At least:
-  - [ ] the session reuse rule (same tenant, both applications allow SSO) into the
-        `authentication` domain;
-  - [ ] whether a user may sign in (enabled, has access) into the `directory`
-        domain.
+- [x] Move rules into the domain where they belong to one aggregate. At least:
+  - [x] the session reuse rule (same tenant, both applications allow SSO) into the
+        `authentication` domain (`UserSession.mayBeReusedFor`);
+  - [x] whether a user may sign in (enabled, has access) into the `directory`
+        domain (`User.accessTo`, published as `AccessQuery.accessStatus`).
 - [ ] Make the JPA entities use the domain enums and delete the persistence copies
       of `ClientType`, `Protocol` and `SigningKeyStatus`.
 - [ ] Rename and move the tests to mirror the new packages; all 83 tests pass
@@ -376,6 +376,29 @@ Record each decision as it is made, newest last.
   it.
 - **Consequences:** `issuance/domain` has a third aggregate, `client`, not listed in
   the target layout. `TokenSubjectServiceTest` stubs the new port; its assertion is
+  unchanged.
+
+### 2026-12-09: Access and session reuse rules in the domain
+
+- **Context:** whether a user may use an application (enabled, and granted access)
+  was checked in three services: user sign-in, session reuse and token claims. The
+  session reuse rule lived in `AuthenticationService`.
+- **Decision:**
+  - `directory`: `User.accessTo(granted)` returns an `AccessDecision` (`ALLOWED`,
+    `USER_DISABLED`, `NOT_GRANTED`); being disabled wins over a grant, as sign-in
+    reported it before. `AccessQuery.accessStatus` publishes it as `AccessStatus`,
+    which adds `UNKNOWN_USER`, and replaces `AccessQuery.hasAccess`.
+  - `authentication`: `UserSession(user, signedInFor).mayBeReusedFor(target)` holds
+    the same-tenant and Single Sign-On (SSO) rule. `LoadUserAccountPort.refusal`
+    turns the directory's status into a `SignInRejection`, and `UserAccount` no
+    longer carries `enabled`.
+  - `issuance`: `LoadTokenUserPort.mayUse` asks the same question, and `TokenUser`
+    no longer carries `enabled`.
+- **Alternatives considered:** keep the `enabled` flag in the views and decide in
+  each context: rejected, because the rule would stay in three places.
+- **Consequences:** an unknown user found a moment earlier (deleted during sign-in)
+  is reported as bad credentials. `AuthenticationServiceTest` and
+  `TokenSubjectServiceTest` stub the new port methods; their assertions are
   unchanged.
 
 ## Closed

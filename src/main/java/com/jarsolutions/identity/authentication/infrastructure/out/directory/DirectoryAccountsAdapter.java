@@ -10,6 +10,7 @@ import com.jarsolutions.identity.authentication.application.port.out.LoadSignInA
 import com.jarsolutions.identity.authentication.application.port.out.LoadUserAccountPort;
 import com.jarsolutions.identity.authentication.domain.AdministratorAccount;
 import com.jarsolutions.identity.authentication.domain.SignInApplication;
+import com.jarsolutions.identity.authentication.domain.SignInRejection;
 import com.jarsolutions.identity.authentication.domain.UserAccount;
 import com.jarsolutions.identity.directory.application.port.in.AccessQuery;
 import com.jarsolutions.identity.directory.application.port.in.AdministratorView;
@@ -53,8 +54,14 @@ class DirectoryAccountsAdapter
     }
 
     @Override
-    public boolean hasAccess(UUID userId, UUID applicationId) {
-        return access.hasAccess(userId, applicationId);
+    public Optional<SignInRejection> refusal(UUID userId, UUID applicationId) {
+        return switch (access.accessStatus(userId, applicationId)) {
+            case ALLOWED -> Optional.empty();
+            case USER_DISABLED -> Optional.of(SignInRejection.DISABLED);
+            case NOT_GRANTED -> Optional.of(SignInRejection.NO_ACCESS);
+            // Deleted since it was found: as if it had never existed
+            case UNKNOWN_USER -> Optional.of(SignInRejection.BAD_CREDENTIALS);
+        };
     }
 
     @Override
@@ -68,7 +75,7 @@ class DirectoryAccountsAdapter
     }
 
     private static UserAccount user(UserView user) {
-        return new UserAccount(user.id(), user.tenantId(), user.username(), user.passwordHash(), user.enabled());
+        return new UserAccount(user.id(), user.tenantId(), user.username(), user.passwordHash());
     }
 
     private static AdministratorAccount administrator(AdministratorView administrator) {

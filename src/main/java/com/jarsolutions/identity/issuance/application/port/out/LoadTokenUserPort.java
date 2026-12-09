@@ -11,8 +11,8 @@ public interface LoadTokenUserPort {
 
     Optional<TokenUser> findById(UUID id);
 
-    /** Whether the user has been granted access to the application. */
-    boolean hasAccess(UUID userId, UUID applicationId);
+    /** Whether the user may get tokens for the application: enabled, and granted access to it. */
+    boolean mayUse(UUID userId, UUID applicationId);
 
     /** The names of the permissions the user holds in the application through their roles. */
     Set<String> permissionNames(UUID userId, UUID applicationId);

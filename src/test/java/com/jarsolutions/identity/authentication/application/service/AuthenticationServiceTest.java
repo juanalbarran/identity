@@ -26,6 +26,7 @@ class AuthenticationServiceTest {
     private final SignInApplication app = application("app", true);
     private final Map<UUID, UserAccount> users = new HashMap<>();
     private final Set<String> access = new HashSet<>();
+    private final Set<UUID> disabled = new HashSet<>();
     private final CountingHasher hasher = new CountingHasher();
 
     private final AuthenticationService service = new AuthenticationService(
@@ -44,8 +45,13 @@ class AuthenticationServiceTest {
                 }
 
                 @Override
-                public boolean hasAccess(UUID userId, UUID applicationId) {
-                    return access.contains(userId + "/" + applicationId);
+                public Optional<SignInRejection> refusal(UUID userId, UUID applicationId) {
+                    if (disabled.contains(userId)) {
+                        return Optional.of(SignInRejection.DISABLED);
+                    }
+                    return access.contains(userId + "/" + applicationId)
+                            ? Optional.empty()
+                            : Optional.of(SignInRejection.NO_ACCESS);
                 }
             },
             hasher);
@@ -122,8 +128,11 @@ class AuthenticationServiceTest {
     }
 
     private UserAccount user(String username, boolean enabled) {
-        UserAccount user = new UserAccount(UUID.randomUUID(), tenantId, username, "hash:pw", enabled);
+        UserAccount user = new UserAccount(UUID.randomUUID(), tenantId, username, "hash:pw");
         users.put(user.id(), user);
+        if (!enabled) {
+            disabled.add(user.id());
+        }
         return user;
     }
 

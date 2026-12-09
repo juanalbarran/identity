@@ -16,6 +16,7 @@ import com.jarsolutions.identity.authentication.domain.AuthenticationResult;
 import com.jarsolutions.identity.authentication.domain.SignInApplication;
 import com.jarsolutions.identity.authentication.domain.SignInRejection;
 import com.jarsolutions.identity.authentication.domain.UserAccount;
+import com.jarsolutions.identity.authentication.domain.UserSession;
 import com.jarsolutions.identity.common.application.port.out.PasswordHasher;
 
 @Service
@@ -51,11 +52,9 @@ class AuthenticationService implements AuthenticateUserUseCase, SignInSessionQue
             return new AuthenticationResult.Rejected(SignInRejection.BAD_CREDENTIALS);
         }
         UserAccount user = found.get();
-        if (!user.enabled()) {
-            return new AuthenticationResult.Rejected(SignInRejection.DISABLED);
-        }
-        if (!users.hasAccess(user.id(), app.id())) {
-            return new AuthenticationResult.Rejected(SignInRejection.NO_ACCESS);
+        Optional<SignInRejection> refusal = users.refusal(user.id(), app.id());
+        if (refusal.isPresent()) {
+            return new AuthenticationResult.Rejected(refusal.get());
         }
         return new AuthenticationResult.Authenticated(new AuthenticatedUser(user.id(), user.tenantId(), user.username()));
     }
@@ -68,14 +67,8 @@ class AuthenticationService implements AuthenticateUserUseCase, SignInSessionQue
         if (requested.isEmpty() || signedInFor.isEmpty() || user.isEmpty()) {
             return false;
         }
-        SignInApplication target = requested.get();
-        SignInApplication origin = signedInFor.get();
-        if (!user.get().enabled()
-                || !user.get().tenantId().equals(target.tenantId())
-                || !users.hasAccess(userId, target.id())) {
-            return false;
-        }
-        return target.id().equals(origin.id()) || (target.ssoEnabled() && origin.ssoEnabled());
+        UserSession session = new UserSession(user.get(), signedInFor.get());
+        return session.mayBeReusedFor(requested.get()) && users.refusal(userId, requested.get().id()).isEmpty();
     }
 
     @Override

@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.jarsolutions.identity.directory.application.port.in.AccessQuery;
+import com.jarsolutions.identity.directory.application.port.in.AccessStatus;
 import com.jarsolutions.identity.directory.application.port.in.UserQuery;
 import com.jarsolutions.identity.directory.application.port.in.UserView;
 import com.jarsolutions.identity.issuance.application.port.out.LoadTokenUserPort;
@@ -30,8 +31,8 @@ class DirectoryTokenUsersAdapter implements LoadTokenUserPort {
     }
 
     @Override
-    public boolean hasAccess(UUID userId, UUID applicationId) {
-        return access.hasAccess(userId, applicationId);
+    public boolean mayUse(UUID userId, UUID applicationId) {
+        return access.accessStatus(userId, applicationId) == AccessStatus.ALLOWED;
     }
 
     @Override
@@ -40,7 +41,6 @@ class DirectoryTokenUsersAdapter implements LoadTokenUserPort {
     }
 
     private static TokenUser user(UserView user) {
-        return new TokenUser(user.id(), user.tenantId(), user.username(), user.email(), user.emailVerified(),
-                user.enabled());
+        return new TokenUser(user.id(), user.tenantId(), user.username(), user.email(), user.emailVerified());
     }
 }
