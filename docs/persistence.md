@@ -6,37 +6,43 @@ Persistence API (JPA) entities and Spring Data repositories. The mapping was bui
 
 ## Where the code lives
 
-Each feature keeps its persistence code in
-`com.jarsolutions.identity.<feature>.infrastructure.out.persistence`:
+Each bounded context (see [Directory structure](identity.md#directory-structure))
+keeps its persistence code in one package,
+`com.jarsolutions.identity.<context>.infrastructure.out.persistence`. The
+`directory` owns every table except `signing_keys`; `authentication` has no tables of
+its own.
 
-| Feature | Table | Entity | Repository |
-|---|---|---|---|
-| `tenant` | `tenants` | `TenantEntity` | `TenantJpaRepository` |
-| `administrator` | `tenant_administrators` | `TenantAdministratorEntity` | `TenantAdministratorJpaRepository` |
-| `application` | `applications` | `ApplicationEntity` | `ApplicationJpaRepository` |
-| `application` | `application_redirect_uris` | `RedirectUri` (embeddable, owned by `ApplicationEntity`) | — |
-| `application` | `application_calls` | `ApplicationCallEntity` (id `ApplicationCallId`) | `ApplicationCallJpaRepository` |
-| `user` | `users` | `UserEntity` | `UserJpaRepository` |
-| `access` | `user_application_access` | `UserApplicationAccessEntity` (id `UserApplicationAccessId`) | `UserApplicationAccessJpaRepository` |
-| `access` | `permissions` | `PermissionEntity` | `PermissionJpaRepository` |
-| `access` | `roles` | `RoleEntity` | `RoleJpaRepository` |
-| `access` | `role_permissions` | `RolePermissionEntity` (id `RolePermissionId`) | `RolePermissionJpaRepository` |
-| `access` | `user_roles` | `UserRoleEntity` (id `UserRoleId`) | `UserRoleJpaRepository` |
-| `signingkey` | `signing_keys` | `SigningKeyEntity` | `SigningKeyJpaRepository` |
+| Context | Aggregate | Table | Entity | Repository |
+|---|---|---|---|---|
+| `directory` | tenant | `tenants` | `TenantEntity` | `TenantJpaRepository` |
+| `directory` | tenant | `tenant_administrators` | `TenantAdministratorEntity` | `TenantAdministratorJpaRepository` |
+| `directory` | application | `applications` | `ApplicationEntity` | `ApplicationJpaRepository` |
+| `directory` | application | `application_redirect_uris` | `RedirectUri` (embeddable, owned by `ApplicationEntity`) | — |
+| `directory` | application | `application_calls` | `ApplicationCallEntity` (id `ApplicationCallId`) | `ApplicationCallJpaRepository` |
+| `directory` | user | `users` | `UserEntity` | `UserJpaRepository` |
+| `directory` | access | `user_application_access` | `UserApplicationAccessEntity` (id `UserApplicationAccessId`) | `UserApplicationAccessJpaRepository` |
+| `directory` | access | `permissions` | `PermissionEntity` | `PermissionJpaRepository` |
+| `directory` | access | `roles` | `RoleEntity` | `RoleJpaRepository` |
+| `directory` | access | `role_permissions` | `RolePermissionEntity` (id `RolePermissionId`) | `RolePermissionJpaRepository` |
+| `directory` | access | `user_roles` | `UserRoleEntity` (id `UserRoleId`) | `UserRoleJpaRepository` |
+| `issuance` | signing key | `signing_keys` | `SigningKeyEntity` | `SigningKeyJpaRepository` |
 
 `oauth2_authorization` and `oauth2_authorization_consent` have no entities: Spring
 Authorization Server reads and writes them through its own JDBC services.
 
-Enums for enumerated columns live next to their entity: `ClientType`, `Protocol`,
-`RedirectUriType`, and `SigningKeyStatus`. Their constants match the values allowed by
-the database check constraints exactly.
+Enumerated columns are mapped to the domain enums since
+[phase 06](phases/phase-06-bounded-contexts.md): `ClientType` and `Protocol` in
+`directory.domain.application`, and `SigningKeyStatus` in
+`issuance.domain.signingkey`. `RedirectUriType` has no domain counterpart and stays
+beside `RedirectUri`. Their constants match the values allowed by the database check
+constraints exactly.
 
 ## Conventions
 
 - **References by id.** Entities refer to other aggregates through plain `UUID`
   fields (`tenantId`, `applicationId`, `userId`, ...), never through `@ManyToOne`.
   The composite foreign keys share columns, which JPA associations cannot map
-  cleanly, and ids keep the feature packages independent. Queries that span tables
+  cleanly, and ids keep the aggregates independent. Queries that span tables
   are repository queries, not navigation.
 - **One association.** `ApplicationEntity.redirectUris` is a lazy
   `@ElementCollection` of `RedirectUri`. Adding or removing an element and saving the
@@ -60,12 +66,11 @@ the database check constraints exactly.
 - **No setters for what never changes.** Ids, `tenant_id`, `application_id`, and
   creation timestamps are `updatable = false` and have no setters.
 - **Naming.** Entities end in `Entity` and repositories in `JpaRepository`, leaving the
-  plain names (`User`, `UserRepository`) for the domain models and ports of the
-  feature phases.
-- **Adapters.** Since [phase 04](phases/phase-04-login.md), each feature has a
-  persistence adapter (`...PersistenceAdapter`) beside its repositories. It implements
-  the feature's outbound ports and maps entities to domain records. The repositories
-  are package-private, so only the adapters use them.
+  plain names (`User`, `Application`) for the domain models.
+- **Adapters.** Each aggregate has a persistence adapter (`...PersistenceAdapter`)
+  beside the repositories. It implements the context's outbound ports and maps
+  entities to domain records. The repositories are package-private, so only the
+  adapters of the same context use them.
 
 ## Notable queries
 

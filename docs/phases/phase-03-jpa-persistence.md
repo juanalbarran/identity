@@ -137,6 +137,10 @@ Record each decision as it is made, newest last.
   `authorization` as the name for `access`, rejected to avoid confusion with OAuth 2.0
   (Open Authorization) authorizations.
 - **Consequences:** each feature phase works mostly inside one package.
+- **Superseded** by [phase 06](phase-06-bounded-contexts.md#2026-12-08-bounded-contexts-instead-of-table-packages):
+  the code is now organized by bounded context (`directory`, `authentication`,
+  `issuance`). The tables above belong to `directory`, except `signing_keys`, which
+  belongs to `issuance`.
 
 ### 2026-12-08: Reference other aggregates by id, not by association
 

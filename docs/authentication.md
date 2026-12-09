@@ -160,15 +160,23 @@ With `LIQUIBASE_CONTEXTS=dev`, Liquibase loads:
 
 ## Code
 
+The code is split over three bounded contexts (see
+[Directory structure](identity.md#directory-structure)):
+
 | Package | Contents |
 |---|---|
-| `authentication.application` | `AuthenticateUserUseCase`, `SignInSessionQuery`, `TokenSubjectQuery`, and their service |
-| `authentication.infrastructure.in.oauth2` | Security filter chains, `RegisteredClientRepository`, JSON Web Key (JWK) source, token customizer, user info mapper, session guard |
-| `authentication.infrastructure.in.web` | Login page controller |
-| `administrator.application` | `AuthenticateAdministratorUseCase`, `RegisterTenantUseCase`, and their services |
-| `administrator.infrastructure.in.web` | Admin security filter chain, admin sessions, login, home, and registration controllers |
-| `signingkey.application` | Key creation on startup and key loading |
-| `signingkey.infrastructure.out.crypto` | RSA key generation and AES-GCM encryption |
+| `authentication.domain` | Sign-in results and rejections, `UserSession` (the Single Sign-On (SSO) session reuse rule), and sign-in's own view of users, applications and administrators |
+| `authentication.application` | `AuthenticateUserUseCase`, `SignInSessionQuery`, `AuthenticateAdministratorUseCase`, `SignInAdministratorUseCase`, `UserSessionGuard`, and their services |
+| `authentication.infrastructure.in.web` | User sign-in and admin console security filter chains, authentication providers, admin sessions, session reuse guard, `/login` and `/admin/login` |
+| `authentication.infrastructure.out.directory` | Reads users, applications, access and administrators through the directory's query ports |
+| `issuance.domain` | `TokenSubject`, `ClientApplication`, and the signing keys |
+| `issuance.application` | `TokenSubjectQuery`, key creation on startup and key loading |
+| `issuance.infrastructure.in.oauth2` | Authorization server security filter chain, `RegisteredClientRepository`, JSON Web Key (JWK) source, token customizer, user info mapper, and the filter that runs the session reuse guard before the authorization endpoint |
+| `issuance.infrastructure.out.crypto` | RSA key generation and AES-GCM encryption |
+| `issuance.infrastructure.out.directory` | Reads applications, users and permissions through the directory's query ports |
+| `directory.domain.user` | `User.accessTo`: whether a user may use an application (enabled, and granted access) |
+| `directory.application` | `RegisterTenantUseCase`, and the query ports the other contexts read the directory through |
+| `directory.infrastructure.in.web` | Admin console home and registration pages |
 
 The chains are tried in order: authorization server endpoints, then `/admin/**`, then
 everything else (`SecurityChainOrder`).

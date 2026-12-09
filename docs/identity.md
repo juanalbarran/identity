@@ -169,10 +169,9 @@ components. There is no separate frontend project.
 ## Directory structure
 
 The code under `com.jarsolutions.identity` is organized by bounded context: one
-package per business capability, each owning its rules and its data. This layout is
-introduced by [phase 06](phases/phase-06-bounded-contexts.md); until that phase
-closes, part of the code still sits in the older packages named after the database
-tables (`tenant`, `user`, `application`, `access`, `administrator`, `signingkey`).
+package per business capability, each owning its rules and its data. This layout was
+introduced by [phase 06](phases/phase-06-bounded-contexts.md), replacing packages
+named after the database tables.
 
 ```
 com.jarsolutions.identity

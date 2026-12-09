@@ -1,8 +1,8 @@
 # Phase 06: Bounded contexts
 
-**Status:** In progress
+**Status:** Closed
 **Started:** 2026-12-08
-**Closed:** YYYY-MM-DD
+**Closed:** 2026-12-09
 
 ## Goal
 
@@ -143,12 +143,18 @@ com.jarsolutions.identity
       of `ClientType`, `Protocol` and `SigningKeyStatus`.
       The constants were identical, so the database values do not change; the JPQL
       query of `SigningKeyJpaRepository` names the domain enum.
-- [ ] Rename and move the tests to mirror the new packages; all 83 tests pass
-      unchanged apart from packages and imports.
-- [ ] Check in the running app: user sign-in with Proof Key for Code Exchange
-      (PKCE), SSO, admin sign-in, registration.
-- [ ] Update the root `package-info.java` and one `package-info.java` per context.
-- [ ] Update `docs/persistence.md` (feature table), `docs/authentication.md` (code
+- [x] Rename and move the tests to mirror the new packages; all 83 tests pass
+      unchanged apart from packages and imports. The tests moved with their code;
+      three unit tests also stub changed ports (see Deviations).
+- [x] Check in the running app: user sign-in with Proof Key for Code Exchange
+      (PKCE), SSO, admin sign-in, registration. Checked on 2026-12-09 with `curl`
+      against a second instance on port 8083 and the local database: the login page
+      names the application, the tokens carry `tenant_id`, `preferred_username` and
+      `permissions`, user info answers, a second authorization request reuses the
+      session, a wrong admin password is refused, a user session does not open
+      `/admin`, and registration signs in and reports a taken tenant name.
+- [x] Update the root `package-info.java` and one `package-info.java` per context.
+- [x] Update `docs/persistence.md` (feature table), `docs/authentication.md` (code
       map) and `docs/identity.md` if it names packages; note in phase 03's
       "Feature packages" decision that it is superseded by this phase.
 
@@ -405,9 +411,58 @@ Record each decision as it is made, newest last.
 
 ## Closed
 
-Fill in when the phase is complete.
-
-- **Summary:** what was delivered.
-- **Changes:** main modules, endpoints, migrations, or configuration affected.
-- **Deviations:** anything that differed from the original goal or scope, and why.
-- **Follow-ups:** work deferred to later phases.
+- **Summary:** the code is organized by bounded context. `directory` owns tenants,
+  administrators, users, applications and access, and the admin console pages;
+  `authentication` owns user and administrator sign-in and sessions; `issuance` owns
+  the authorization server endpoints, tokens and signing keys; `common` keeps the
+  shared technical code. Contexts meet only at inbound ports, through adapters in
+  `infrastructure/out/directory`, and `ArchitectureTest` enforces it. Behaviour is
+  unchanged: the 83 tests from before pass, and the running app was checked by hand.
+- **Changes:**
+  - Packages `tenant`, `administrator`, `user`, `application`, `access` and
+    `signingkey` are gone; the code is in `directory`, `authentication` and
+    `issuance`, with the domain grouped by aggregate.
+  - New directory query ports (`ApplicationQuery`, `UserQuery`, `AccessQuery`,
+    `TenantAdministratorQuery`) returning views; new outbound ports and adapters in
+    `authentication` and `issuance` with their own domain types.
+  - New inbound ports between contexts: `SignInAdministratorUseCase` (registration
+    signs in) and `UserSessionGuard` (session reuse before the authorization
+    endpoint). `AdminPrincipal` moved to `authentication`'s inbound ports.
+  - Rules moved into the domain: `User.accessTo` in `directory`,
+    `UserSession.mayBeReusedFor` in `authentication`.
+  - Security chains: the user sign-in chain is `UserSignInSecurityConfiguration` in
+    `authentication`; `AdminController` is split into `AdminLoginController`
+    (`authentication`) and `AdminHomeController` (`directory`).
+  - JPA entities use the domain enums; the persistence copies of `ClientType`,
+    `Protocol` and `SigningKeyStatus` are deleted.
+  - ArchUnit test dependency (`archunit-junit5` 1.4.2) and `ArchitectureTest`.
+  - No change to endpoints, templates, configuration or the database schema.
+  - Tests: 103, up from 83, with new unit tests for the query services and the
+    domain rules.
+  - Documentation: `identity.md` (new "Directory structure" section),
+    `persistence.md`, `authentication.md`, the phase 03 decision, the README
+    (login and registration pages), and the `package-info.java` files.
+- **Deviations:**
+  - The registration sign-in task was done together with the sign-in move, because
+    the admin console pages could not move without it.
+  - `ArchitectureTest` has two rules beyond the planned three, and its per-context
+    rules accept an empty context (see the decisions).
+  - `AuthenticationServiceTest`, `TokenSubjectServiceTest` and
+    `TenantRegistrationServiceTest` changed beyond packages and imports: they stub
+    the new ports, or expect `RegisteredAdministrator`. Their assertions did not
+    change.
+  - `issuance/domain` has a `client` aggregate the target layout did not list.
+  - `common/domain`, an empty placeholder, was deleted: the contexts share no domain
+    types.
+  - `authentication`'s inbound ports take servlet types in two places
+    (`SignInAdministratorUseCase`, `UserSessionGuard`).
+  - Administrators signed in before this phase sign in again after a restart,
+    because `AdminPrincipal` changed package.
+- **Follow-ups:**
+  - The admin console's user and application management grows in `directory`.
+  - `RegisteredClientRepository` uses `LoadClientApplicationPort` directly; add an
+    inbound query in `issuance` if rules appear there.
+  - The empty placeholders `common/application/port/in`, `common/application/service`
+    and `common/infrastructure/in/web` could go if they stay empty.
+  - A registration check left a tenant named `phase06-check-9327` in the local
+    development database.

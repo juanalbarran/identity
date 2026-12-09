@@ -1,21 +1,30 @@
 /**
- * Root of the identity server, organized by feature and, inside each feature,
+ * Root of the identity server, organized by bounded context and, inside each context,
  * by hexagonal (ports and adapters) layer:
  *
  * <pre>
- * &lt;feature&gt;/
- *   domain/            model, exceptions; no framework dependencies
+ * directory/        tenants, administrators, users, applications, access
+ * authentication/   user and administrator sign-in, sessions, Single Sign-On (SSO)
+ * issuance/         tokens and the keys that sign them
+ * common/           shared technical code; no business rules
+ *
+ * &lt;context&gt;/
+ *   domain/            model and rules, grouped by aggregate; no framework dependencies
  *   application/
- *     port/in/         use case interfaces called by inbound adapters
- *     port/out/        interfaces the application needs (repositories, ...)
+ *     port/in/         use cases and queries, called by inbound adapters and by
+ *                      other contexts
+ *     port/out/        what the application needs: persistence, other contexts
  *     service/         use case implementations
  *   infrastructure/
- *     in/web/          controllers, Thymeleaf views, request and response models
- *     out/persistence/ JPA entities, Spring Data repositories, adapters
+ *     in/              inbound adapters: web pages, protocol endpoints, startup
+ *     out/             outbound adapters: persistence, cryptography, and
+ *                      directory/ for the adapters to the directory's inbound ports
  * </pre>
  *
- * Dependencies point inwards: infrastructure depends on application, and
- * application depends on domain, never the other way around. Code shared by
- * several features lives in {@code common}, using the same layers.
+ * Dependencies point inwards: infrastructure depends on application, and application
+ * depends on domain, never the other way around. A context uses another only through
+ * that context's {@code application.port.in}, and only from its own infrastructure.
+ * {@code common} depends on no context. {@code ArchitectureTest} enforces these rules;
+ * {@code docs/identity.md} explains the contexts and their names.
  */
 package com.jarsolutions.identity;
