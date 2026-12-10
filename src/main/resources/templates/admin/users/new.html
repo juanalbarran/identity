@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create a user')}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('users')}"></nav>
+<main class="container" style="max-width: 560px">
+    <h1 class="h3 mb-4">Create a user</h1>
+    <form th:action="@{/admin/users/new}" th:object="${form}" method="post" novalidate>
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" th:field="*{username}" class="form-control"
+                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                   autocomplete="off" autocapitalize="none" maxlength="100" required autofocus>
+            <div class="form-text" th:unless="${#fields.hasErrors('username')}">
+                What the user signs in with. Lowercase letters, digits, dots, hyphens, and underscores;
+                unique within this tenant. It cannot be changed later.
+            </div>
+            <div class="invalid-feedback" th:errors="*{username}">error</div>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email <span class="text-body-secondary">(optional)</span></label>
+            <input type="email" th:field="*{email}" class="form-control"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" autocomplete="off" maxlength="255">
+            <div class="invalid-feedback" th:errors="*{email}">error</div>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Initial password</label>
+            <input type="password" th:field="*{password}" class="form-control"
+                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" autocomplete="new-password" required>
+            <div class="form-text" th:unless="${#fields.hasErrors('password')}">
+                At least 12 characters. Give it to the user yourself: identity does not send email yet.
+            </div>
+            <div class="invalid-feedback" th:errors="*{password}">error</div>
+        </div>
+        <div class="mb-4">
+            <label for="passwordConfirmation" class="form-label">Confirm password</label>
+            <input type="password" th:field="*{passwordConfirmation}" class="form-control"
+                   th:classappend="${#fields.hasErrors('passwordConfirmation')} ? 'is-invalid'"
+                   autocomplete="new-password" required>
+            <div class="invalid-feedback" th:errors="*{passwordConfirmation}">error</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create</button>
+        <a th:href="@{/admin/users}" class="btn btn-link">Cancel</a>
+    </form>
+</main>
+</body>
+</html>

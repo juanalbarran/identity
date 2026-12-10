@@ -10,4 +10,7 @@ public interface LoadAccessPort {
 
     /** The names of the permissions the user holds in the application through their roles. */
     Set<String> permissionNames(UUID userId, UUID applicationId);
+
+    /** The ids of the applications the user has been granted access to. */
+    Set<UUID> grantedApplicationIds(UUID userId);
 }

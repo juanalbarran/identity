@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Applications')}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('applications')}"></nav>
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Applications</h1>
+        <a th:href="@{/admin/applications/new}" class="btn btn-primary">Register an application</a>
+    </div>
+
+    <p class="text-body-secondary" th:if="${applications.isEmpty()}">
+        No applications yet. Register one to let your users sign in to it.
+    </p>
+
+    <table class="table align-middle" th:unless="${applications.isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Client id</th>
+            <th scope="col">Client type</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Single Sign-On (SSO)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="app : ${applications}">
+            <td><a th:href="@{/admin/applications/{id}(id=${app.id})}" th:text="${app.name}">App</a></td>
+            <td><code th:text="${app.clientId}">client</code></td>
+            <td th:text="${app.publicClient} ? 'Public' : 'Confidential'">Confidential</td>
+            <td th:text="${app.oidc} ? 'OpenID Connect (OIDC)' : 'OAuth 2.0'">OIDC</td>
+            <td th:text="${app.ssoEnabled} ? 'On' : 'Off'">On</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

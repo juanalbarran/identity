@@ -1,6 +1,5 @@
 package com.jarsolutions.identity.directory.application.port.in;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import jakarta.validation.constraints.AssertTrue;
@@ -31,23 +30,15 @@ public record RegisterTenantCommand(
 
         String password) {
 
-    /** bcrypt ignores everything past 72 bytes, so longer passwords are refused. */
-    public static final int MAX_PASSWORD_BYTES = 72;
-    public static final int MIN_PASSWORD_BYTES = 12;
-
     public RegisterTenantCommand {
         tenantName = tenantName == null ? null : tenantName.strip();
         username = username == null ? null : username.strip().toLowerCase(Locale.ROOT);
         email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
-    @AssertTrue(message = "Use 12 to 72 bytes; most characters are one byte.")
+    @AssertTrue(message = PasswordRule.MESSAGE)
     public boolean isPasswordLengthValid() {
-        if (password == null) {
-            return false;
-        }
-        int bytes = password.getBytes(StandardCharsets.UTF_8).length;
-        return bytes >= MIN_PASSWORD_BYTES && bytes <= MAX_PASSWORD_BYTES;
+        return PasswordRule.hasValidLength(password);
     }
 
     @Override

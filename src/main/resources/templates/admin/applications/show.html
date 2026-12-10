@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${app.name})}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('applications')}"></nav>
+<main class="container" style="max-width: 720px">
+    <div th:replace="~{fragments/admin :: flash}"></div>
+
+    <div class="alert alert-warning" role="alert" th:if="${clientSecret}">
+        <h2 class="h6">Client secret</h2>
+        <p class="mb-2">Copy it now: it is stored only as a hash and will not be shown again.</p>
+        <input type="text" class="form-control font-monospace" th:value="${clientSecret}" readonly
+               aria-label="Client secret" onfocus="this.select()">
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0" th:text="${app.name}">Application</h1>
+        <a th:href="@{/admin/applications/{id}/edit(id=${app.id})}" class="btn btn-outline-primary">Edit</a>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-4">Client id</dt>
+        <dd class="col-sm-8"><code th:text="${app.clientId}">client</code></dd>
+        <dt class="col-sm-4">Client type</dt>
+        <dd class="col-sm-8" th:text="${app.publicClient} ? 'Public' : 'Confidential'">Confidential</dd>
+        <dt class="col-sm-4">Protocol</dt>
+        <dd class="col-sm-8" th:text="${app.oidc} ? 'OpenID Connect (OIDC)' : 'OAuth 2.0 (Open Authorization)'">OIDC</dd>
+        <dt class="col-sm-4">Single Sign-On (SSO)</dt>
+        <dd class="col-sm-8" th:text="${app.ssoEnabled} ? 'On' : 'Off'">On</dd>
+        <dt class="col-sm-4">Redirect URIs</dt>
+        <dd class="col-sm-8">
+            <ul class="list-unstyled mb-0">
+                <li th:each="uri : ${redirectUris}"><code th:text="${uri}">uri</code></li>
+            </ul>
+        </dd>
+        <dt class="col-sm-4">Post-logout redirect URIs</dt>
+        <dd class="col-sm-8">
+            <span class="text-body-secondary" th:if="${app.postLogoutRedirectUris.isEmpty()}">None</span>
+            <ul class="list-unstyled mb-0">
+                <li th:each="uri : ${postLogoutRedirectUris}"><code th:text="${uri}">uri</code></li>
+            </ul>
+        </dd>
+    </dl>
+
+    <div class="card mt-4" th:unless="${app.publicClient}">
+        <div class="card-body">
+            <h2 class="h6">Client secret</h2>
+            <p class="text-body-secondary">
+                A new secret replaces the current one at once: update the application before it next signs in.
+            </p>
+            <form th:action="@{/admin/applications/{id}/secret(id=${app.id})}" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Generate a new secret</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

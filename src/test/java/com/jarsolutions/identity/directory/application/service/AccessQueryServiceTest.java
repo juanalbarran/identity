@@ -2,15 +2,17 @@ package com.jarsolutions.identity.directory.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.jarsolutions.identity.directory.application.port.in.AccessStatus;
-import com.jarsolutions.identity.directory.application.port.out.LoadAccessPort;
-import com.jarsolutions.identity.directory.application.port.out.LoadUserPort;
+import com.jarsolutions.identity.directory.domain.application.Application;
+import com.jarsolutions.identity.directory.domain.application.ClientType;
+import com.jarsolutions.identity.directory.domain.application.Protocol;
 import com.jarsolutions.identity.directory.domain.user.User;
 
 class AccessQueryServiceTest {
@@ -21,29 +23,19 @@ class AccessQueryServiceTest {
     private static final User DISABLED = user(false);
     private static final User NOT_GRANTED = user(true);
 
-    private final AccessQueryService service = new AccessQueryService(
-            new LoadUserPort() {
-                @Override
-                public Optional<User> findById(UUID id) {
-                    return Set.of(ENABLED, DISABLED, NOT_GRANTED).stream().filter(u -> u.id().equals(id)).findFirst();
-                }
+    private final InMemoryDirectory directory = new InMemoryDirectory();
+    private final AccessQueryService service = new AccessQueryService(directory.users, directory.access);
 
-                @Override
-                public Optional<User> findByTenantIdAndUsername(UUID tenantId, String username) {
-                    return Optional.empty();
-                }
-            },
-            new LoadAccessPort() {
-                @Override
-                public boolean hasAccess(UUID userId, UUID applicationId) {
-                    return applicationId.equals(APPLICATION) && !userId.equals(NOT_GRANTED.id());
-                }
-
-                @Override
-                public Set<String> permissionNames(UUID userId, UUID applicationId) {
-                    return Set.of();
-                }
-            });
+    @BeforeEach
+    void setUp() {
+        directory.add(new Application(APPLICATION, TENANT, "App", "app", null, ClientType.PUBLIC, Protocol.OIDC,
+                false, Set.of("https://app.example.com/callback"), Set.of()));
+        for (User user : List.of(ENABLED, DISABLED, NOT_GRANTED)) {
+            directory.add(user);
+        }
+        directory.access.grant(TENANT, ENABLED.id(), APPLICATION);
+        directory.access.grant(TENANT, DISABLED.id(), APPLICATION);
+    }
 
     @Test
     void theStatusFollowsTheUsersAccessDecision() {

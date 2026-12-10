@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${user.username})}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('users')}"></nav>
+<main class="container" style="max-width: 720px">
+    <div th:replace="~{fragments/admin :: flash}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">
+            <span th:text="${user.username}">user</span>
+            <span class="badge text-bg-secondary fs-6 align-middle" th:unless="${user.enabled}">Disabled</span>
+        </h1>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-outline-primary">Edit</a>
+            <a th:href="@{/admin/users/{id}/password(id=${user.id})}" class="btn btn-outline-secondary">Set password</a>
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-4">User id</dt>
+        <dd class="col-sm-8"><code th:text="${user.id}">id</code>
+            <div class="form-text">The <code>sub</code> claim of the user's tokens.</div></dd>
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">
+            <span th:text="${user.email} ?: 'None'">user@example.com</span>
+            <span class="text-body-secondary" th:if="${user.email != null and !user.emailVerified}">(not verified)</span>
+        </dd>
+        <dt class="col-sm-4">Status</dt>
+        <dd class="col-sm-8">
+            <form th:action="@{/admin/users/{id}/enabled(id=${user.id})}" method="post" class="d-flex align-items-center gap-3">
+                <span th:text="${user.enabled} ? 'Enabled' : 'Disabled: cannot sign in or get new tokens'">Enabled</span>
+                <input type="hidden" name="enabled" th:value="${!user.enabled}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${user.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                        th:text="${user.enabled} ? 'Disable' : 'Enable'">Disable</button>
+            </form>
+        </dd>
+    </dl>
+
+    <h2 class="h5 mt-4">Access</h2>
+    <p class="text-body-secondary">The applications this user may sign in to. Revoking access also removes the user's roles in that application.</p>
+    <p class="text-body-secondary" th:if="${applications.isEmpty()}">
+        This tenant has no applications yet. <a th:href="@{/admin/applications/new}">Register one</a>.
+    </p>
+    <table class="table align-middle" th:unless="${applications.isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col">Application</th>
+            <th scope="col">Access</th>
+            <th scope="col"><span class="visually-hidden">Change</span></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="app : ${applications}" th:with="hasAccess=${granted.contains(app.id)}">
+            <td><a th:href="@{/admin/applications/{id}(id=${app.id})}" th:text="${app.name}">App</a></td>
+            <td th:text="${hasAccess} ? 'Granted' : 'None'">Granted</td>
+            <td class="text-end">
+                <form th:action="@{/admin/users/{id}/access/{applicationId}(id=${user.id},applicationId=${app.id})}" method="post">
+                    <input type="hidden" name="granted" th:value="${!hasAccess}">
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${hasAccess} ? 'btn-outline-danger' : 'btn-outline-primary'"
+                            th:text="${hasAccess} ? 'Revoke' : 'Grant'">Grant</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

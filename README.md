@@ -56,6 +56,8 @@ no separate frontend project. See [Frontend](docs/identity.md#frontend).
 |---|---|---|
 | Admin console login | <http://localhost:8082/admin/login> | Sign in as `admin` / `admin-password`; you land on <http://localhost:8082/admin> |
 | Tenant registration | <http://localhost:8082/admin/register> | Creates a tenant and its first administrator, then signs them in. Needs `ADMIN_REGISTRATION_ENABLED=true`; otherwise it answers 404 Not Found |
+| Applications | <http://localhost:8082/admin/applications> | Register and edit the tenant's applications. A confidential client's secret is shown once, after registering |
+| Users | <http://localhost:8082/admin/users> | Create users, set their password, enable or disable them, and grant them access to applications |
 | User login | <http://localhost:8082/login> | Reached through an authorization request, see below. Opened directly, it only asks you to start from an application |
 
 To see the user login page, start an authorization request for `demo-app`, for
@@ -70,6 +72,12 @@ redirected to `http://127.0.0.1:3000/callback?code=...`; the page does not load
 unless something listens there, but the code is in the address bar. The matching
 Proof Key for Code Exchange (PKCE) verifier is
 `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`.
+
+To try it with your own data instead, sign in to the admin console, register an
+application with the redirect URI `http://127.0.0.1:3000/callback`, create a user,
+grant them access to the application, and use the application's client id in the
+request above. For a confidential client, exchange the code at `/oauth2/token` with
+the client id and the secret shown after registering.
 
 Tests need Docker: `./mvnw test`.
 

@@ -2,13 +2,12 @@ package com.jarsolutions.identity.directory.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.jarsolutions.identity.directory.application.port.in.UserView;
-import com.jarsolutions.identity.directory.application.port.out.LoadUserPort;
 import com.jarsolutions.identity.directory.domain.user.User;
 
 class UserQueryServiceTest {
@@ -16,18 +15,13 @@ class UserQueryServiceTest {
     private static final User ALICE = new User(
             UUID.randomUUID(), UUID.randomUUID(), "alice", "alice@example.com", true, "{bcrypt}hash", false);
 
-    private final UserQueryService service = new UserQueryService(new LoadUserPort() {
-        @Override
-        public Optional<User> findById(UUID id) {
-            return Optional.of(ALICE).filter(user -> user.id().equals(id));
-        }
+    private final InMemoryDirectory directory = new InMemoryDirectory();
+    private final UserQueryService service = new UserQueryService(directory.users);
 
-        @Override
-        public Optional<User> findByTenantIdAndUsername(UUID tenantId, String username) {
-            return Optional.of(ALICE)
-                    .filter(user -> user.tenantId().equals(tenantId) && user.username().equals(username));
-        }
-    });
+    @BeforeEach
+    void setUp() {
+        directory.add(ALICE);
+    }
 
     @Test
     void aUserBecomesAViewWithEveryField() {

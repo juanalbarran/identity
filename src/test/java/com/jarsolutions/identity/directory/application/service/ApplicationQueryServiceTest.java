@@ -2,15 +2,13 @@ package com.jarsolutions.identity.directory.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.jarsolutions.identity.directory.application.port.in.ApplicationView;
-import com.jarsolutions.identity.directory.application.port.out.LoadApplicationPort;
 import com.jarsolutions.identity.directory.domain.application.Application;
 import com.jarsolutions.identity.directory.domain.application.ClientType;
 import com.jarsolutions.identity.directory.domain.application.Protocol;
@@ -25,17 +23,14 @@ class ApplicationQueryServiceTest {
             UUID.randomUUID(), UUID.randomUUID(), "Confidential app", "confidential-app", "{bcrypt}hash",
             ClientType.CONFIDENTIAL, Protocol.OAUTH2, false, Set.of(), Set.of());
 
-    private final ApplicationQueryService service = new ApplicationQueryService(new LoadApplicationPort() {
-        @Override
-        public Optional<Application> findById(UUID id) {
-            return Stream.of(PUBLIC_OIDC, CONFIDENTIAL_OAUTH2).filter(a -> a.id().equals(id)).findFirst();
-        }
+    private final InMemoryDirectory directory = new InMemoryDirectory();
+    private final ApplicationQueryService service = new ApplicationQueryService(directory.applications);
 
-        @Override
-        public Optional<Application> findByClientId(String clientId) {
-            return Stream.of(PUBLIC_OIDC, CONFIDENTIAL_OAUTH2).filter(a -> a.clientId().equals(clientId)).findFirst();
-        }
-    });
+    @BeforeEach
+    void setUp() {
+        directory.add(PUBLIC_OIDC);
+        directory.add(CONFIDENTIAL_OAUTH2);
+    }
 
     @Test
     void aPublicOidcApplicationBecomesAViewWithItsFlagsSet() {

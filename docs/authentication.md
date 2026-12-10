@@ -174,9 +174,10 @@ The code is split over three bounded contexts (see
 | `issuance.infrastructure.in.oauth2` | Authorization server security filter chain, `RegisteredClientRepository`, JSON Web Key (JWK) source, token customizer, user info mapper, and the filter that runs the session reuse guard before the authorization endpoint |
 | `issuance.infrastructure.out.crypto` | RSA key generation and AES-GCM encryption |
 | `issuance.infrastructure.out.directory` | Reads applications, users and permissions through the directory's query ports |
-| `directory.domain.user` | `User.accessTo`: whether a user may use an application (enabled, and granted access) |
-| `directory.application` | `RegisterTenantUseCase`, and the query ports the other contexts read the directory through |
-| `directory.infrastructure.in.web` | Admin console home and registration pages |
+| `directory.domain.user` | `User.accessTo`: whether a user may use an application (enabled, and granted access); creating, disabling and changing users |
+| `directory.domain.application` | `Application` and `ApplicationSettings`: the client type and secret, Single Sign-On (SSO) and redirect URI rules (`RedirectUriRule`), and `ClientSecret` generation |
+| `directory.application` | `RegisterTenantUseCase`; the admin console's management ports (`ApplicationManagementQuery`, `ManageApplicationsUseCase`, `UserManagementQuery`, `ManageUsersUseCase`, `ManageAccessUseCase`); and the query ports the other contexts read the directory through |
+| `directory.infrastructure.in.web` | Admin console pages: overview, registration, applications and users |
 
 The chains are tried in order: authorization server endpoints, then `/admin/**`, then
 everything else (`SecurityChainOrder`).

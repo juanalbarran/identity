@@ -26,6 +26,38 @@ class UserTest {
         assertThat(user.accessTo(false)).isEqualTo(AccessDecision.USER_DISABLED);
     }
 
+    @Test
+    void aNewUserIsEnabledWithAnUnverifiedEmailAndNoIdYet() {
+        User user = User.create(UUID.randomUUID(), "alice", "alice@example.com", "hash");
+
+        assertThat(user.id()).isNull();
+        assertThat(user.enabled()).isTrue();
+        assertThat(user.emailVerified()).isFalse();
+    }
+
+    @Test
+    void aChangedEmailIsNoLongerVerifiedButAnUnchangedOneIs() {
+        User verified = new User(UUID.randomUUID(), UUID.randomUUID(), "alice", "alice@example.com", true, "hash", true);
+
+        assertThat(verified.withEmail("alice@example.com").emailVerified()).isTrue();
+        assertThat(verified.withEmail("alice@other.example").emailVerified()).isFalse();
+        assertThat(verified.withEmail(null)).satisfies(user -> {
+            assertThat(user.email()).isNull();
+            assertThat(user.emailVerified()).isFalse();
+        });
+    }
+
+    @Test
+    void disablingAndChangingThePasswordKeepEverythingElse() {
+        User user = user(true);
+
+        User disabled = user.withEnabled(false);
+        assertThat(disabled.enabled()).isFalse();
+        assertThat(disabled.withEnabled(true)).isEqualTo(user);
+        assertThat(user.withPasswordHash("new").passwordHash()).isEqualTo("new");
+        assertThat(user.withPasswordHash("new").withPasswordHash("hash")).isEqualTo(user);
+    }
+
     private static User user(boolean enabled) {
         return new User(UUID.randomUUID(), UUID.randomUUID(), "alice", null, false, "hash", enabled);
     }

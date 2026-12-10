@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit application')}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('applications')}"></nav>
+<main class="container" style="max-width: 720px">
+    <h1 class="h3 mb-1">Edit <span th:text="${app.name}">application</span></h1>
+    <p class="text-body-secondary mb-4">Client id <code th:text="${app.clientId}">client</code></p>
+    <form th:action="@{/admin/applications/{id}/edit(id=${app.id})}" th:object="${form}" method="post" novalidate>
+        <th:block th:replace="~{admin/applications/fields :: settings}"></th:block>
+        <div class="alert alert-info" th:if="${app.publicClient}">
+            Changing to a confidential client generates a secret, shown once after saving.
+        </div>
+        <div class="alert alert-warning" th:unless="${app.publicClient}">
+            Changing to a public client deletes the secret.
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a th:href="@{/admin/applications/{id}(id=${app.id})}" class="btn btn-link">Cancel</a>
+    </form>
+</main>
+</body>
+</html>

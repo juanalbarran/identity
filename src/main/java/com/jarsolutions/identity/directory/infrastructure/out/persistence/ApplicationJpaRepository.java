@@ -14,4 +14,8 @@ interface ApplicationJpaRepository extends JpaRepository<ApplicationEntity, UUID
     Optional<ApplicationEntity> findByTenantIdAndName(UUID tenantId, String name);
 
     List<ApplicationEntity> findAllByTenantId(UUID tenantId);
+
+    List<ApplicationEntity> findAllByTenantIdOrderByNameAsc(UUID tenantId);
+
+    long countByTenantId(UUID tenantId);
 }

@@ -2,18 +2,33 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Admin console')}"></head>
 <body>
-<nav class="navbar bg-body-tertiary border-bottom mb-4">
-    <div class="container">
-        <span class="navbar-brand mb-0 h1">identity <small class="text-body-secondary fs-6">admin console</small></span>
-        <form th:action="@{/admin/logout}" method="post" class="d-flex align-items-center gap-3">
-            <span class="text-body-secondary" th:text="${administrator.username}">admin</span>
-            <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
-        </form>
-    </div>
-</nav>
+<nav th:replace="~{fragments/admin :: nav('')}"></nav>
 <main class="container">
-    <h1 class="h3">Tenant <span th:text="${administrator.tenantName}">tenant</span></h1>
-    <p class="text-body-secondary">The admin console is coming in a later phase.</p>
+    <h1 class="h3 mb-4">Tenant <span th:text="${administrator.tenantName}">tenant</span></h1>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Applications</h2>
+                    <p class="display-6 mb-2" th:text="${applicationCount}">0</p>
+                    <p class="card-text text-body-secondary">The clients that sign users in through identity.</p>
+                    <a th:href="@{/admin/applications}" class="btn btn-outline-primary btn-sm">Manage applications</a>
+                    <a th:href="@{/admin/applications/new}" class="btn btn-link btn-sm">Register an application</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Users</h2>
+                    <p class="display-6 mb-2" th:text="${userCount}">0</p>
+                    <p class="card-text text-body-secondary">The people who sign in to your applications.</p>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-primary btn-sm">Manage users</a>
+                    <a th:href="@{/admin/users/new}" class="btn btn-link btn-sm">Create a user</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
 </body>
 </html>

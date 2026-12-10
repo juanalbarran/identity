@@ -71,6 +71,12 @@ constraints exactly.
   beside the repositories. It implements the context's outbound ports and maps
   entities to domain records. The repositories are package-private, so only the
   adapters of the same context use them.
+- **Unique constraints become domain exceptions.** An adapter that creates or changes
+  rows flushes at once and translates a violation of a named unique constraint into
+  the domain's conflict exception (`TenantNameTakenException`,
+  `ApplicationConflictException`, `UserConflictException`), so two administrators
+  racing for the same name still get a clear error. The services check first, so the
+  usual case reports every conflict at once.
 
 ## Notable queries
 
@@ -78,6 +84,8 @@ constraints exactly.
   of an OAuth 2.0 (Open Authorization) request.
 - `UserJpaRepository.findByTenantIdAndUsername`: usernames are only unique within a
   tenant, so the tenant is always part of the lookup.
+- `UserJpaRepository.findAllByTenantId(tenantId, pageable)`: one page of the admin
+  console's user list, sorted by username.
 - `PermissionJpaRepository.findPermissionNamesByUserIdAndApplicationId`: the names of
   the permissions a user holds in an application through their roles, for token
   claims.

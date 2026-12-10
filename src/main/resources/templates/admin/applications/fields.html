@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- The settings shared by the new and edit pages; the form object is "form" -->
+<th:block th:fragment="settings" th:object="${form}">
+    <div class="mb-3">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" th:field="*{name}" class="form-control"
+               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" maxlength="100" required>
+        <div class="form-text" th:unless="${#fields.hasErrors('name')}">Shown on the sign-in page.</div>
+        <div class="invalid-feedback" th:errors="*{name}">error</div>
+    </div>
+
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">Client type</legend>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" th:field="*{clientType}" value="CONFIDENTIAL"
+                   th:classappend="${#fields.hasErrors('clientType')} ? 'is-invalid'">
+            <label class="form-check-label" th:for="${#ids.prev('clientType')}">
+                Confidential: a server that can keep a secret
+            </label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" th:field="*{clientType}" value="PUBLIC"
+                   th:classappend="${#fields.hasErrors('clientType')} ? 'is-invalid'">
+            <label class="form-check-label" th:for="${#ids.prev('clientType')}">
+                Public: a browser or mobile app, which signs in with Proof Key for Code Exchange (PKCE) only
+            </label>
+            <div class="invalid-feedback" th:errors="*{clientType}">error</div>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">Protocol</legend>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" th:field="*{protocol}" value="OIDC"
+                   th:classappend="${#fields.hasErrors('protocol')} ? 'is-invalid'">
+            <label class="form-check-label" th:for="${#ids.prev('protocol')}">
+                OpenID Connect (OIDC): access tokens, and an ID token describing the user
+            </label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" th:field="*{protocol}" value="OAUTH2"
+                   th:classappend="${#fields.hasErrors('protocol')} ? 'is-invalid'">
+            <label class="form-check-label" th:for="${#ids.prev('protocol')}">
+                OAuth 2.0 (Open Authorization): access tokens only
+            </label>
+            <div class="invalid-feedback" th:errors="*{protocol}">error</div>
+        </div>
+    </fieldset>
+
+    <div class="mb-3 form-check">
+        <input class="form-check-input" type="checkbox" th:field="*{ssoEnabled}"
+               th:classappend="${#fields.hasErrors('ssoEnabled')} ? 'is-invalid'">
+        <label class="form-check-label" th:for="${#ids.prev('ssoEnabled')}">
+            Single Sign-On (SSO): users already signed in to another SSO application of this tenant
+            are not asked to sign in again. Requires OpenID Connect (OIDC).
+        </label>
+        <div class="invalid-feedback" th:errors="*{ssoEnabled}">error</div>
+    </div>
+
+    <div class="mb-3">
+        <label for="redirectUris" class="form-label">Redirect URIs</label>
+        <textarea th:field="*{redirectUris}" class="form-control font-monospace" rows="3"
+                  th:classappend="${#fields.hasErrors('redirectUris')} ? 'is-invalid'"
+                  placeholder="https://app.example.com/callback"></textarea>
+        <div class="form-text" th:unless="${#fields.hasErrors('redirectUris')}">
+            Where users return after signing in, one per line, matched exactly. Use https, or http on
+            127.0.0.1, [::1] or localhost for development.
+        </div>
+        <div class="invalid-feedback" th:errors="*{redirectUris}">error</div>
+    </div>
+
+    <div class="mb-4">
+        <label for="postLogoutRedirectUris" class="form-label">Post-logout redirect URIs <span class="text-body-secondary">(optional)</span></label>
+        <textarea th:field="*{postLogoutRedirectUris}" class="form-control font-monospace" rows="2"
+                  th:classappend="${#fields.hasErrors('postLogoutRedirectUris')} ? 'is-invalid'"
+                  placeholder="https://app.example.com/"></textarea>
+        <div class="form-text" th:unless="${#fields.hasErrors('postLogoutRedirectUris')}">
+            Where users return after signing out, one per line.
+        </div>
+        <div class="invalid-feedback" th:errors="*{postLogoutRedirectUris}">error</div>
+    </div>
+</th:block>
+
+</body>
+</html>

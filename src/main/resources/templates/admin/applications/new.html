@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register an application')}"></head>
+<body>
+<nav th:replace="~{fragments/admin :: nav('applications')}"></nav>
+<main class="container" style="max-width: 720px">
+    <h1 class="h3 mb-4">Register an application</h1>
+    <form th:action="@{/admin/applications/new}" th:object="${form}" method="post" novalidate>
+        <div class="mb-3">
+            <label for="clientId" class="form-label">Client id</label>
+            <input type="text" th:field="*{clientId}" class="form-control font-monospace"
+                   th:classappend="${#fields.hasErrors('clientId')} ? 'is-invalid'"
+                   autocapitalize="none" maxlength="100" required autofocus>
+            <div class="form-text" th:unless="${#fields.hasErrors('clientId')}">
+                What the application sends to identity. Lowercase letters, digits, dots, hyphens, and
+                underscores; unique across all tenants. It cannot be changed later.
+            </div>
+            <div class="invalid-feedback" th:errors="*{clientId}">error</div>
+        </div>
+        <th:block th:replace="~{admin/applications/fields :: settings}"></th:block>
+        <button type="submit" class="btn btn-primary">Register</button>
+        <a th:href="@{/admin/applications}" class="btn btn-link">Cancel</a>
+    </form>
+</main>
+</body>
+</html>
